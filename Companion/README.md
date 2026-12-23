@@ -29,7 +29,11 @@ In Claude Code, enter “Use AskUserQuestion to ask which LED color I prefer, Bl
 
 Both screenshots came from one run with Claude Code 2.1.345 and Qwen 3.5 9B on Ollama. The last five events stay visible after exit.
 
-Keys 1–6 select sessions on the deck. The circular arrows cycle through sessions waiting for input. The star opens history and the black dial scrolls activity. Answer questions and permissions in the terminal. The deck cannot approve, cancel or send prompts.
+## Focus a terminal
+
+Start each launcher in its own macOS Terminal tab or window. Press a session key (1–6) to bring that tab forward, or use the circular arrows to cycle through sessions waiting for input. A status change alone never switches windows. The star opens history and the black dial scrolls activity. Answer questions and permissions in the terminal.
+
+The first press may ask for permission to control Terminal. If you declined it, check **System Settings → Privacy & Security → Automation** for the app running `npm start`. The launcher reports its process ID and terminal device to the local server. The server checks that they still match before selecting the tab. Neither value appears in the browser. Other terminals, tmux and screen get deck selection only.
 
 ## Check a menu
 
@@ -63,7 +67,7 @@ Both launchers post their current state, provider, project folder name and previ
 
 ## Check recovery
 
-Start the Claude Code launcher in two project folders and ask the LED question in each. With [both questions open](docs/two-claude-sessions.png), pressing the circular arrows should alternate between A1 and A2 without answering either one.
+Start the Claude Code launcher in two project folders and ask the LED question in each. With [both questions open](docs/two-claude-sessions.png), pressing the circular arrows should alternate between A1 and A2 without answering either one. In the macOS test I checked the foreground app, window ID and selected tab's device after each of four presses. Terminal followed A2 → A1 → A2 → A1. Both questions stayed open.
 
 - Restart the companion. Each launcher reports its current state and reclaims its previous key if it's free. Activity history starts over.
 - Quit Claude Code. The launcher clears the key on process exit even if the CLI missed its final hook.

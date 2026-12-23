@@ -1,14 +1,16 @@
 import { Deck } from './deck.js'
 import { LiveSessions } from './live-sessions.js'
 import { ClaudeSessions } from './claude-sessions.js'
+import { focusTerminal } from './terminal-focus.js'
 import { profiles, slots } from './public/controls.js'
 
 export class Companion {
-  constructor({ live = false } = {}) {
+  constructor({ live = false, activate = focusTerminal } = {}) {
     this.deck = new Deck({ demo: !live })
     if (live) {
       this.claude = new ClaudeSessions(this.deck)
       this.launchers = new LiveSessions(this.deck)
+      this.activate = activate
     }
   }
 
@@ -55,6 +57,23 @@ export class Companion {
     this.timer = null
   }
 
+  async showTerminal() {
+    const session = this.deck.current
+    if (!this.launchers || !session || session.state === 'stale') return
+    const target = this.launchers.terminalFor(session.slot)
+    if (!target) {
+      this.deck.log('Deck only · no Terminal tab', session)
+      return
+    }
+    try {
+      await this.activate(target)
+    } catch {
+      if (this.deck.current !== session) return
+      this.deck.log('Could not focus Terminal · check Automation access', session)
+      this.publish()
+    }
+  }
+
   // A slot can be reassigned while another tab still has its old controls open.
   handle({ action, id, slot, provider, project, state, steps }) {
     if (this.claude && !['select', 'focus'].includes(action)) return false
@@ -70,9 +89,10 @@ export class Companion {
     switch (action) {
       case 'select':
         deck.select(slot)
+        this.showTerminal()
         break
       case 'focus':
-        deck.focusWaiting()
+        if (deck.focusWaiting()) this.showTerminal()
         break
       case 'profile':
         deck.cycleProfile()

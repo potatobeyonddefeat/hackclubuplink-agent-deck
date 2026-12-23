@@ -1,4 +1,5 @@
 import { slots } from './public/controls.js'
+import { validTarget } from './terminal-focus.js'
 
 const staleAfter = 8_000
 const forgetAfter = 60_000
@@ -14,7 +15,7 @@ export class LiveSessions {
 
   // Each launcher owns a new ID, even when resuming the same conversation.
   // Never apply an old heartbeat to a slot that has since been reused.
-  receive({ launch, sequence, provider, project, state, slot }, now = Date.now()) {
+  receive({ launch, sequence, provider, project, state, slot, terminal }, now = Date.now()) {
     if (typeof launch !== 'string' || !/^[a-zA-Z0-9._:-]{1,160}$/.test(launch) ||
         !Number.isSafeInteger(sequence) || sequence < 1) return false
     const previous = this.ended.get(launch)
@@ -34,7 +35,7 @@ export class LiveSessions {
       const key = slots.includes(slot) && !this.deck.sessions.has(slot) ? slot : this.deck.freeSlot
       if (!key) return false
       this.deck.add(provider, project, key)
-      record = { slot: key }
+      record = { slot: key, terminal: validTarget(terminal) ? terminal : undefined }
       this.ended.delete(launch)
       this.active.set(launch, record)
     }
@@ -42,6 +43,12 @@ export class LiveSessions {
     record.seen = now
     this.deck.setState(record.slot, state)
     return true
+  }
+
+  terminalFor(slot) {
+    for (const record of this.active.values()) {
+      if (record.slot === slot && Date.now() - record.seen < staleAfter) return record.terminal
+    }
   }
 
   remove(launch, now, sequence) {

@@ -1,8 +1,10 @@
 import { randomUUID } from 'node:crypto'
 import { basename } from 'node:path'
+import { terminalTarget } from './terminal-focus.js'
 
 export function reportSession(provider, port, project = basename(process.cwd())) {
   const launch = randomUUID()
+  const terminal = terminalTarget()
   let sequence = 0
   let slot
   let state
@@ -15,7 +17,7 @@ export function reportSession(provider, port, project = basename(process.cwd()))
         method: 'POST',
         redirect: 'error',
         headers: { 'Content-Type': 'application/json', 'X-Agent-Deck': 'launcher' },
-        body: JSON.stringify({ launch, sequence: revision, provider, project: project.slice(0, 48), state, slot }),
+        body: JSON.stringify({ launch, sequence: revision, provider, project: project.slice(0, 48), state, slot, terminal }),
         signal: AbortSignal.timeout(800),
       })
       if (result.ok && revision === sequence) slot = result.headers.get('x-deck-slot') ?? slot

@@ -25,7 +25,7 @@ The current working layout is a 140 × 120 mm enclosure with USB-C on the rear e
 | Left fader | System volume |
 | Right fader | Supported display brightness |
 
-The circular arrows cycle through one attention queue across Claude Code and Codex. Focus changes the selection on the virtual deck. Questions and approvals stay in the terminal.
+The circular arrows cycle through one attention queue across Claude Code and Codex. On macOS, Focus brings the matching Terminal tab forward. Questions and approvals stay in the terminal.
 
 The Uplink kit includes the 12 switches and two clickable dials; wide OLED, faders, expander, optional status LEDs, and frosted caps are extras. The exact SKU and fit still need confirmation.
 
