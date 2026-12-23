@@ -1,0 +1,121 @@
+export const states = {
+  running: 'Running',
+  waiting: 'Waiting for approval',
+  completed: 'Completed',
+  failed: 'Failed',
+}
+
+export const efforts = ['Low', 'Medium', 'High']
+export const profiles = ['All', 'Claude Code', 'Codex']
+export const slots = ['A1', 'A2', 'A3', 'A4', 'A5', 'A6']
+
+export function clamp(value, max) {
+  return Math.max(0, Math.min(value, max))
+}
+
+export class Deck {
+  sessions = new Map()
+  waiting = []
+  selected = null
+  connected = true
+  profile = 'All'
+  volume = 65
+  brightness = 50
+  history = []
+  demoStep = 0
+
+  constructor() {
+    this.add('Codex', 'web-client', 'A2')
+    this.add('Claude Code', 'design-system', 'A3')
+    this.setState('A3', 'completed')
+    this.add('Claude Code', 'api-service', 'A1')
+    this.setState('A1', 'waiting')
+  }
+
+  get current() {
+    return this.sessions.get(this.selected)
+  }
+
+  get freeSlot() {
+    return slots.find(slot => !this.sessions.has(slot))
+  }
+
+  log(message, session = this.current) {
+    this.history.unshift({ time: new Date(), message, session })
+    if (this.history.length > 200) this.history.pop()
+  }
+
+  add(provider, project, slot = this.freeSlot) {
+    if (!slots.includes(slot) || this.sessions.has(slot)) return
+    const session = { slot, provider, project, state: 'running', effort: 'Medium' }
+    this.sessions.set(slot, session)
+    this.selected = slot
+    this.log('Session started')
+  }
+
+  remove(slot) {
+    if (!this.sessions.delete(slot)) return
+    this.waiting = this.waiting.filter(id => id !== slot)
+    if (this.selected === slot) {
+      this.selected = slots.find(id => this.sessions.has(id)) ?? null
+    }
+    this.log(`${slot} removed`, null)
+  }
+
+  select(slot) {
+    if (!this.sessions.has(slot)) return
+    this.selected = slot
+    this.log('Session selected')
+  }
+
+  setState(slot, state) {
+    const session = this.sessions.get(slot)
+    if (!session || !Object.hasOwn(states, state) || session.state === state) return
+    this.waiting = this.waiting.filter(id => id !== slot)
+    if (state === 'waiting') this.waiting.push(slot)
+    session.state = state
+    this.log(states[state], session)
+  }
+
+  focusWaiting() {
+    const queue = this.waiting.filter(id =>
+      this.profile === 'All' || this.sessions.get(id).provider === this.profile
+    )
+    if (!queue.length) return this.log('No sessions waiting in this profile', null)
+    const next = (queue.indexOf(this.selected) + 1) % queue.length
+    this.select(queue[next])
+  }
+
+  cycleProfile() {
+    this.profile = profiles[(profiles.indexOf(this.profile) + 1) % profiles.length]
+    this.log(`Focus filter · ${this.profile}`, null)
+  }
+
+  interrupt() {
+    if (this.current?.state !== 'running') return this.log('No running task selected')
+    this.setState(this.selected, 'failed')
+    this.log('Interrupted')
+  }
+
+  adjustEffort(steps) {
+    if (!this.current) return
+    const index = clamp(efforts.indexOf(this.current.effort) + steps, efforts.length - 1)
+    this.current.effort = efforts[index]
+    this.log(`Effort · ${this.current.effort}`)
+  }
+
+  // Cycle through every occupied slot, including sessions added during playback.
+  advanceDemo() {
+    const active = slots.filter(id => this.sessions.has(id))
+    if (!active.length) return
+    const sequence = ['running', 'waiting', 'running', 'completed', 'running', 'failed']
+    const index = this.demoStep % active.length
+    const slot = active[index]
+    const session = this.sessions.get(slot)
+    const offset = Math.floor(this.demoStep / active.length) + index * 2
+    let state = sequence[offset % sequence.length]
+    if (state === session.state) state = sequence[(offset + 1) % sequence.length]
+    this.setState(slot, state)
+    this.demoStep++
+  }
+}
