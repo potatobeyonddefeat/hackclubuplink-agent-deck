@@ -139,8 +139,8 @@ function renderSessions() {
   } else {
     const hint = element('p', 'Connecting to the companion…')
     if (online && live) {
-      hint.replaceChildren('To start a local Claude Code session, run ',
-        element('code', 'npm run claude:local'), ' in ', element('code', 'Companion/'), '.')
+      hint.replaceChildren('In ', element('code', 'Companion/'), ', run ',
+        element('code', 'npm run claude:local'), ' or ', element('code', 'npm run codex'), '.')
     } else if (online) {
       hint.textContent = 'Press + or an empty key to add a session.'
     }

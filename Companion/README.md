@@ -29,7 +29,7 @@ In Claude Code, enter “Use AskUserQuestion to ask which LED color I prefer, Bl
 
 Both screenshots came from one run with Claude Code 2.1.345 and Qwen 3.5 9B on Ollama. The last five events stay visible after exit.
 
-Keys 1–6 select sessions on the deck. The circular arrows cycle through sessions waiting for input. The star opens history and the black dial scrolls activity. Answer questions and permissions in Claude Code. The deck cannot approve, cancel or send prompts.
+Keys 1–6 select sessions on the deck. The circular arrows cycle through sessions waiting for input. The star opens history and the black dial scrolls activity. Answer questions and permissions in the terminal. The deck cannot approve, cancel or send prompts.
 
 ## Check a menu
 
@@ -37,17 +37,33 @@ Open `/theme` in a session started by the launcher. The key should turn amber an
 
 Claude Code can show a choice above the input bar while reporting the session as idle. The launcher looks for a selection arrow, numbered options or navigation hints, and an Enter/Escape footer. A match such as “Teach auto mode about your environment?” shows a purple **Menu** hint on an idle key. It stays out of the attention queue. A hook request or a waiting status from Claude Code takes priority. The screen check can miss other languages and layouts.
 
+## Connect Codex
+
+With the Codex CLI installed and signed in, run `npm run codex` from `Companion/`. To use another project, start in `Companion/` and run the launcher from that project.
+
+```sh
+launcher="$PWD/codex.js"
+cd /path/to/project
+node "$launcher"
+```
+
+In the terminal, enter `/plan` and ask “Use request_user_input to ask which LED color I prefer, Blue or Green. After I choose, reply only with the color.” In the [live test with Codex 0.180.0 and Claude Code 2.1.345](docs/claude-and-codex.png), four presses of Focus selected A1, A2, A1 and A2. Choosing Blue in Codex left only Claude Code in the queue.
+
+Use `/exit` to close the terminal. The socket in the reconnect command printed by Codex lasts only for that launch. To reopen the conversation, run `node "$launcher" resume <thread-id>` with the ID from the terminal.
+
 ## How updates work
 
 The hook reads Claude Code's event on stdin and sends the session ID, project folder name, event name and relevant tool or notification identifiers to its launcher through a private socket. Prompts, answers, tool arguments and transcripts stay out of the companion. The hook returns no decisions.
 
 For interactive sessions the launcher checks the child process’s status file four times a second. It keeps the visible terminal screen in memory with scrollback disabled and forwards input directly to Claude Code. Piped and print-mode commands use hooks alone.
 
-The launcher posts its current state to `/api/launcher` on every change and every two seconds. Each launch has its own ID and a sequence number so late updates can't undo a newer one. The server assigns up to six keys, keeps the last 200 activity entries in memory and streams snapshots over `/api/live/events`.
+The Codex launcher connects the standard terminal to its own [app-server](https://developers.openai.com/codex/app-server) through a private Unix socket. It follows the thread opened by the terminal and ignores temporary title threads. Approval requests, waiting flags and structured questions can all trigger Waiting. Conversation data passes through the launcher in memory. It doesn't record messages or send them to the deck.
+
+Both launchers post their current state, provider, project folder name and previous slot to `/api/launcher` on every change and every two seconds. Each launch has its own ID and a sequence number so late updates can't undo a newer one. The server assigns up to six keys, keeps the last 200 activity entries in memory and streams snapshots over `/api/live/events`.
 
 ## Check recovery
 
-Start the launcher in two project folders and ask the LED question in each. With [both questions open](docs/two-claude-sessions.png), pressing the circular arrows should alternate between A1 and A2 without answering either one.
+Start the Claude Code launcher in two project folders and ask the LED question in each. With [both questions open](docs/two-claude-sessions.png), pressing the circular arrows should alternate between A1 and A2 without answering either one.
 
 - Restart the companion. Each launcher reports its current state and reclaims its previous key if it's free. Activity history starts over.
 - Quit Claude Code. The launcher clears the key on process exit even if the CLI missed its final hook.

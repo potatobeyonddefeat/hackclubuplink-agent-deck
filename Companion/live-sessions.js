@@ -25,7 +25,7 @@ export class LiveSessions {
       this.remove(launch, now, Infinity)
       return true
     }
-    if (provider !== 'Claude Code' || !validStates.includes(state) ||
+    if (!['Claude Code', 'Codex'].includes(provider) || !validStates.includes(state) ||
         typeof project !== 'string' || !project.trim() ||
         project.length > 48 || /[\/\\\x00-\x1f]/.test(project)) return false
 

@@ -4,6 +4,7 @@ import { spawn } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import test from 'node:test'
 import { createCompanionServer } from '../server.js'
+import { reportSession } from '../launcher.js'
 
 async function listen(t) {
   const server = createCompanionServer()
@@ -65,4 +66,35 @@ test('hook endpoint rejects browser posts and oversized or malformed payloads', 
   assert.equal(await post('x'.repeat(4097)), 413)
   assert.equal(await post('{'), 400)
   assert.equal(await post('null'), 400)
+})
+
+test('live launchers share Focus and exit independently', async t => {
+  const url = await listen(t)
+  const port = new URL(url).port
+  const claude = reportSession('Claude Code', port, 'east')
+  const codex = reportSession('Codex', port, 'west')
+  t.after(() => Promise.all([claude.close(), codex.close()]))
+  async function snapshot() {
+    const stream = await fetch(url + '/api/live/events')
+    const reader = stream.body.getReader()
+    const { value } = await reader.read()
+    await reader.cancel()
+    return JSON.parse(new TextDecoder().decode(value).slice(6))
+  }
+  await claude.update('waiting')
+  await codex.update('waiting')
+  for (const slot of ['A2', 'A1', 'A2', 'A1']) {
+    await fetch(url + '/api/live/actions', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'focus' }),
+    })
+    const deck = await snapshot()
+    assert.equal(deck.selected, slot)
+    assert.deepEqual(deck.waiting, ['A1', 'A2'])
+  }
+  await codex.update('running')
+  assert.deepEqual((await snapshot()).waiting, ['A1'])
+  await codex.close()
+  assert.deepEqual((await snapshot()).sessions.map(s => s.provider), ['Claude Code'])
+  await claude.close()
+  assert.deepEqual((await snapshot()).sessions, [])
 })
