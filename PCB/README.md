@@ -2,7 +2,7 @@
 
 [KiCad project](AgentDeck.kicad_pro) · [Schematic PDF](docs/schematic.pdf) · [Parts list](BOM.csv) · [Board STEP](AgentDeck.step) · [Gerbers and drills](AgentDeck-Gerbers.zip) · [1:1 fit sheet](docs/board-fit.pdf)
 
-Rev A fits the twelve keys, both clickable dials and the XIAO on a 99 × 99 mm board. The kit OLED and two panel faders plug into headers. That leaves room to move the display and faders when fitting the 140 × 120 mm case.
+Rev A fits the twelve keys, both clickable dials and the XIAO on a 99 × 99 mm board. The OLED and two panel faders connect by cable. That leaves room to move the display and faders when fitting the 140 × 120 mm case.
 
 **Build status** — KiCad 10.0.9 reported [zero ERC errors or warnings](checks/erc.txt), [zero DRC violations and zero unconnected pads](checks/drc.txt). The board matches the schematic. All PCB checks are enabled, including courtyard, footprint type and via alignment checks. No boards have been built or tested yet. The [bench firmware](../Firmware/README.md) uses a different pin map. Keep it off Rev A.
 
@@ -14,11 +14,11 @@ Rev A fits the twelve keys, both clickable dials and the XIAO on a 99 × 99 mm b
 
 The [parts list](BOM.csv) includes quantities for one board and separates the kit from purchases. Use 12 of the 16 switches, white caps and MINI-E LEDs. Each switch goes to its own input, so all 20 through-hole diodes are spare. Save the six screws and inserts for the case.
 
-Source the expander, data buffer, passives, headers, leads, two 10 kΩ linear faders and knobs separately. Check the XIAO bag for loose pin strips first. The kit 0.91 inch display is the default. A wider display would need a separate purchase and a new fit check.
+The [case](../docs/assembly.md) uses two Bourns PTA6043-2015CPB103 sliders and a Waveshare 14657 OLED. Both are separate purchases. Keep the kit OLED as a spare until its dimensions and driver are confirmed. Source the expander, buffer, passives, wiring and M2 screws separately. Check the XIAO bag for loose pin strips first. Print the knobs and slider caps.
 
 ## Wiring
 
-Read the board from above with the USB socket at the top. The square pad is pin 1 on each header. **J1 runs GND → VCC → SCL → SDA from left to right.** VCC is 3.3 V. Check the cable end to end before connecting the display.
+Read the board from above with the USB socket at the top. The square pad is pin 1 on each header. **J1 runs GND → VCC → SCL → SDA from left to right.** VCC is 3.3 V. The Waveshare pads have a different order. Connect by signal name and check the cable end to end before powering the display. Solder low-profile leads at J1–J3 for this lid.
 
 | Header | Pin 1 | Pin 2 | Pin 3 | Pin 4 |
 | --- | --- | --- | --- | --- |
