@@ -4,7 +4,7 @@
 
 Agent Deck is my Hack Club Uplink prototype concept: a small USB-powered control deck for managing multiple AI coding sessions on a Mac. Instead of constantly switching between agent windows, I want to see which session is running, waiting for input, or finished and jump directly to the one that needs my attention.
 
-The [virtual deck](Companion/README.md) tracks live Claude Code and Codex sessions. Both can [wait for input on the same deck](Companion/docs/claude-and-codex.png). There's also a separate simulator. Hardware and firmware are still untested.
+The [virtual deck](Companion/README.md) tracks live Claude Code and Codex sessions. Both can [wait for input on the same deck](Companion/docs/claude-and-codex.png). The [one-key prototype](Firmware/README.md) has firmware and a USB serial link. The physical build is still pending.
 
 ## Design direction
 
@@ -41,7 +41,9 @@ The Uplink kit includes the 12 switches and two clickable dials; wide OLED, fade
 - Print the full-size faceplate study and verify actual component envelopes -- ❌
 - Finalize selected controls, screen module, faders, optional lighting, PCB and USB-C placement -- ❌
 - Prototype the companion with simulated agent events -- ✅
-- Breadboard a switch, encoder, fader, and display -- ❌
+- Verify macOS Terminal focus with two live sessions -- ✅
+- Breadboard the illuminated button, encoder and display -- ❌
+- Test a fader on the breadboard -- ❌
 - Verify a real Claude Code session updates correctly -- ✅
 - Add and verify a Codex session through a supported API -- ✅
 - Complete original schematic, PCB layout, case design, and fit tests -- ❌

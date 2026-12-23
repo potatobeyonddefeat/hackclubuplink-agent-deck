@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises'
 import { createServer } from 'node:http'
 import { pathToFileURL } from 'node:url'
 import { Companion } from './companion.js'
+import { openDeck } from './serial.js'
 
 const files = new Map([
   ['/', 'text/html'],
@@ -49,7 +50,7 @@ function stream(res, companion) {
   })
 }
 
-export function createCompanionServer() {
+export function createCompanionServer(serialPath) {
   const simulator = new Companion()
   const live = new Companion({ live: true })
   const server = createServer(async (req, res) => {
@@ -94,6 +95,7 @@ export function createCompanionServer() {
     }
   })
   const sweep = setInterval(() => live.expire(), 1000).unref()
+  if (serialPath) server.once('listening', () => server.once('close', openDeck(serialPath, live)))
   server.on('close', () => {
     clearInterval(sweep)
     simulator.pause()
@@ -102,7 +104,7 @@ export function createCompanionServer() {
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const server = createCompanionServer()
+  const server = createCompanionServer(process.env.DECK_PORT)
   server.listen(Number(process.env.PORT ?? 4173), '127.0.0.1', () => {
     console.log(`Agent Deck is running at http://127.0.0.1:${server.address().port}`)
   })

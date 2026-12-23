@@ -35,6 +35,8 @@ Start each launcher in its own macOS Terminal tab or window. Press a session key
 
 The first press may ask for permission to control Terminal. If you declined it, check **System Settings → Privacy & Security → Automation** for the app running `npm start`. The launcher reports its process ID and terminal device to the local server. The server checks that they still match before selecting the tab. Neither value appears in the browser. Other terminals, tmux and screen get deck selection only.
 
+For the [one-key RP2040 prototype](../Firmware/README.md), set `DECK_PORT` to the board's USB serial device when starting the companion. Leaving it unset keeps the USB connection disabled.
+
 ## Check a menu
 
 Open `/theme` in a session started by the launcher. The key should turn amber and join the waiting queue. Press Escape to return to the previous state. If another request still needs an answer, the key stays amber.

@@ -1,0 +1,66 @@
+import assert from 'node:assert/strict'
+import { EventEmitter } from 'node:events'
+import test from 'node:test'
+import { Companion } from '../companion.js'
+import { connectDeck } from '../serial.js'
+
+function setup() {
+  const raised = []
+  const live = new Companion({ live: true, activate: target => raised.push(target.pid) })
+  const port = new EventEmitter()
+  const frames = []
+  port.write = line => frames.push(JSON.parse(line))
+  connectDeck(port, live)
+  function report(pid, state, sequence = 1) {
+    live.report({
+      launch: 'test-' + pid, sequence, provider: 'Claude Code', project: 'scratch', state,
+      terminal: { tty: '/dev/ttys00' + pid, pid },
+    })
+  }
+  return { live, report, raised, frames, send: text => port.emit('data', Buffer.from(text)) }
+}
+
+test('the board gets one live key and must identify itself before receiving updates', () => {
+  const { report, frames, send } = setup()
+  report(1, 'running')
+  send('DECK ')
+  assert.equal(frames.length, 0)
+  send('1\n')
+  report(1, 'waiting', 2)
+  send('DECK 1\n')
+  assert.deepEqual(frames.map(f => f.state), ['running', 'waiting', 'waiting'])
+  assert.deepEqual(Object.keys(frames[0]).sort(), ['id', 'project', 'provider', 'slot', 'state'])
+  report(1, 'exit', 3)
+  assert.equal(frames.at(-1), null)
+})
+
+test('turning previews a key and pressing raises only the displayed session', () => {
+  const { live, report, frames, send, raised } = setup()
+  report(1, 'waiting')
+  report(2, 'waiting')
+  send('DECK 1\nNEXT\n')
+  const second = frames.at(-1)
+  assert.equal(second.slot, 'A2')
+  assert.equal(live.deck.selected, 'A1')
+  assert.deepEqual(raised, [])
+  send('PRESS ' + second.id + '\n')
+  assert.deepEqual(raised, [2])
+  assert.deepEqual(live.deck.waiting, ['A1', 'A2'])
+  send('PREV\n')
+  assert.equal(frames.at(-1).slot, 'A1')
+  send('PRESS ' + second.id + '\n')
+  assert.deepEqual(raised, [2])
+})
+
+test('a late press cannot target a stale or replaced session', () => {
+  const { report, frames, send, raised } = setup()
+  report(1, 'waiting')
+  send('DECK 1\n')
+  const press = 'PRESS ' + frames.at(-1).id + '\n'
+  report(1, 'stale', 2)
+  send(press)
+  report(1, 'exit', 3)
+  report(2, 'running')
+  send(press)
+  assert.deepEqual(raised, [])
+})
