@@ -4,7 +4,7 @@
 
 Rev A fits the twelve keys, both clickable dials and the XIAO on a 99 × 99 mm board. The kit OLED and two panel faders plug into headers. That leaves room to move the display and faders when fitting the 140 × 120 mm case.
 
-**Build status** — KiCad 10.0.9 reported [zero ERC errors or warnings](checks/erc.txt), [zero DRC violations and zero unconnected pads](checks/drc.txt). The board matches the schematic. No boards have been built or tested yet. The [bench firmware](../Firmware/README.md) uses a different pin map. Keep it off Rev A.
+**Build status** — KiCad 10.0.9 reported [zero ERC errors or warnings](checks/erc.txt), [zero DRC violations and zero unconnected pads](checks/drc.txt). The board matches the schematic. All PCB checks are enabled, including courtyard, footprint type and via alignment checks. No boards have been built or tested yet. The [bench firmware](../Firmware/README.md) uses a different pin map. Keep it off Rev A.
 
 | Top with USB at the rear | Underside |
 | --- | --- |
@@ -80,9 +80,11 @@ The [fabrication ZIP](AgentDeck-Gerbers.zip) contains nine Gerber X2 plots, the 
 | Track width | 0.20 signals, 0.35 on 3.3 V, 0.50 on 5 V |
 | Minimum copper spacing / edge clearance | 0.20 / 0.30 |
 | Through vias | Ø0.65 pad, Ø0.30 drill |
-| LED milling | 3.70 × 3.30, R0.50 corners, 0.35 pad-to-edge clearance |
+| LED milling | 3.70 × 3.70, R0.50 corners, 0.35 pad-to-edge clearance |
 | Plated encoder slots | 2.8 × 1.5 |
 | Drill counts | 169 plated including 4 slots, 42 unplated |
+
+The MINI-E leads span 5.86 mm. Each 1.4 × 0.82 pad starts 2.20 mm from the centre, giving 0.73 mm nominal lead overlap. Pad 1 is VDD, 2 is data out, 3 is ground and 4 is data in. The lens faces the switches. The 3.70 mm opening leaves 0.184 mm at the rounded corners around a centred 3.30 × 2.90 mm maximum body before milling tolerances. The MX footprint uses KiCad's SW_Cherry_MX_1.00u_PCB with the bottom silk line removed to clear this opening. Its holes and pads are unchanged.
 
 Confirm the board house can mill the R0.50 internal corners and route the plated slots. Check the actual kit footprint and switch light window before placing an order.
 
@@ -92,7 +94,7 @@ The routing view hides the ground fills. Both copper layers in the fabrication f
 
 ### Recheck after changes
 
-Open the project with KiCad 10 and the standard footprint libraries installed. The project includes its own symbols and the two custom footprints under `Deck.pretty`. Save the schematic and refill the board zones before plotting. From this directory run
+Open the project with KiCad 10 and the standard footprint libraries installed. The project includes its own symbols and three project footprints under `Deck.pretty`. Save the schematic and refill the board zones before plotting. From this directory run
 
 ```sh
 kicad-cli sch erc --severity-all --exit-code-violations -o checks/erc.txt AgentDeck.kicad_sch
