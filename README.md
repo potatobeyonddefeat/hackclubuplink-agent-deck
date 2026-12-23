@@ -1,19 +1,27 @@
 # Agent Deck
 
-> A tactile command surface for coding agents.
+Agent Deck is a USB control surface for managing coding sessions on a Mac. Six keys show which sessions are running, waiting for input or finished. Pressing Focus on the virtual deck brings the next waiting session's Terminal tab forward.
 
-Agent Deck is my Hack Club Uplink prototype concept: a small USB-powered control deck for managing multiple AI coding sessions on a Mac. Instead of constantly switching between agent windows, I want to see which session is running, waiting for input, or finished and jump directly to the one that needs my attention.
+[Board files](PCB/README.md) · [Parts list](PCB/BOM.csv) · [Schematic](PCB/docs/schematic.pdf) · [Gerbers](PCB/AgentDeck-Gerbers.zip) · [Run the companion](Companion/README.md)
 
-The [virtual deck](Companion/README.md) tracks live Claude Code and Codex sessions. Both can [wait for input on the same deck](Companion/docs/claude-and-codex.png). The [one-key prototype](Firmware/README.md) has firmware and a USB serial link. The physical build is still pending.
+[![Rev A board with a XIAO RP2040, twelve MX switches and two clickable encoders](PCB/docs/board.png)](PCB/AgentDeck.step)
 
-## Design direction
+## Hardware
 
-The current working layout is a 140 × 120 mm enclosure with USB-C on the rear edge, a wide OLED display, twelve mechanical keys in a 4 × 3 grid, two rotary encoders, and two vertical faders. Six frosted keys are intended for individual agent status and six dark keys for commands. Exact component envelopes and case clearance still need to be verified before fabrication.
+The first revision is a 99 × 99 mm two-layer PCB. The XIAO sits at the rear edge so its USB-C port stays accessible. The kit's 0.91 inch OLED and two separately sourced linear faders connect by cable. The planned 140 × 120 mm enclosure leaves room beside the board for the faders.
+
+KiCad 10.0.9 reports [zero ERC errors or warnings](PCB/checks/erc.txt), [zero DRC violations and zero unconnected pads](PCB/checks/drc.txt). The renders show the PCB assembly. Physical fit, power draw and operation still need bench testing. Print the [fit sheet](PCB/docs/board-fit.pdf) at 100% to check the parts before ordering.
+
+| [Schematic](PCB/docs/schematic.pdf) | [Routing with ground fills hidden](PCB/docs/routing.png) |
+| --- | --- |
+| [![Rev A schematic](PCB/docs/schematic.png)](PCB/docs/schematic.pdf) | [![Front and back copper tracks](PCB/docs/routing.png)](PCB/docs/routing.png) |
+
+## Controls
 
 | Control | Proposed function |
 | --- | --- |
 | Display | Selected agent, project label, live state, and dial assignments |
-| Agent keys A1–A6 | Focus assigned sessions; live status where supported |
+| Agent keys A1–A6 | Show session status and focus the assigned terminal |
 | Command 1 | New session |
 | Command 2 | Push-to-talk / supported dictation |
 | Command 3 | Interrupt the selected session |
@@ -25,42 +33,20 @@ The current working layout is a 140 × 120 mm enclosure with USB-C on the rear e
 | Left fader | System volume |
 | Right fader | Supported display brightness |
 
-The circular arrows cycle through one attention queue across Claude Code and Codex. On macOS, Focus brings the matching Terminal tab forward. Questions and approvals stay in the terminal.
+## Companion
 
-The Uplink kit includes the 12 switches and two clickable dials; wide OLED, faders, expander, optional status LEDs, and frosted caps are extras. The exact SKU and fit still need confirmation.
+The [companion](Companion/README.md) tracks Claude Code and Codex sessions started through its launchers. Both share the same attention queue. Questions and approvals stay in the terminal.
 
-## Planned architecture
+[![Virtual deck with two live sessions waiting for input](Companion/docs/claude-and-codex.png)](Companion/README.md)
 
-- **Hardware:** Seeed XIAO RP2040, physical controls, I²C display, and a proposed MCP23017 GPIO expander to fit the full panel. The 12 keys and two encoder clicks can use 14 expander inputs; 8 direct MCU signals remain in use (9 if optional status LEDs are fitted). The main two-layer PCB stays within 100 × 100 mm despite the larger printed enclosure. Display and faders may mount separately with internal wiring. This pin budget is not a tested circuit.
-- **Firmware:** Original input scanning, display rendering, and bidirectional communication over USB. Media controls should remain useful even without the companion app.
-- **Mac companion:** A small local app for device communication, app profiles, live status, and selection of the active session.
-- The companion tracks sessions started through its Claude Code and Codex launchers. It reads Claude Code hooks and Codex app-server events.
+## Build progress
 
-## Development progress
-
-- Print the full-size faceplate study and verify actual component envelopes -- ❌
-- Finalize selected controls, screen module, faders, optional lighting, PCB and USB-C placement -- ❌
-- Prototype the companion with simulated agent events -- ✅
-- Verify macOS Terminal focus with two live sessions -- ✅
-- Breadboard the illuminated button, encoder and display -- ❌
-- Test a fader on the breadboard -- ❌
-- Verify a real Claude Code session updates correctly -- ✅
-- Add and verify a Codex session through a supported API -- ✅
-- Complete original schematic, PCB layout, case design, and fit tests -- ❌
-- Build hardware, test failure/reconnect cases, record demo -- ❌
-- Add actual part list, screenshots, build instructions, and firmware -- ❌
-
-##  Repository layout
-
-```text
-CAD/          Enclosure source and assembled exports
-PCB/          KiCad source and manufacturing exports
-Firmware/     Microcontroller source and pin map
-Companion/    Mac companion and provider adapters
-docs/         Design brief, protocol, BOM and test results
-```
-
-The local server and virtual deck live in `Companion/`. The remaining folders will fill in as the build progresses.
+- [x] Simulate session activity and verify macOS Terminal focus with two live sessions.
+- [x] Route the Rev A board and export the Gerbers, drills and [board STEP](PCB/AgentDeck.step).
+- [ ] Check the kit parts against the printout and pick the faders and knobs.
+- [ ] Model the assembled deck and export the individual printable case parts.
+- [ ] Write and test the full-deck firmware. The [one-key prototype](Firmware/README.md) uses different wiring.
+- [ ] Assemble the board, measure USB current and verify the controls with live sessions.
 
 ## Inspiration and references
 
@@ -72,4 +58,4 @@ The local server and virtual deck live in `Companion/`. The remaining folders wi
 - [Claude Code hooks](https://code.claude.com/docs/en/hooks)
 - [Codex app-server overview](https://developers.openai.com/blog/codex-as-a-platform)
 
-Agent Deck is an independent student project; it is not an official OpenAI, Anthropic, or Work Louder accessory. This expanded draft supersedes the earlier small-layout proposal. This is a draft to adapt as I develop and document my own design and firmware.
+Agent Deck is an independent student project for Hack Club Uplink.

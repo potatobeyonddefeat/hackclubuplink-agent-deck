@@ -1,0 +1,30 @@
+References,Part,Specification,Qty used,Kit qty,Source,Notes
+U1,Seeed Studio XIAO RP2040,Unsoldered USB-C module,1,1,Kit,Mount on two straight 7-pin strips
+SW1-SW12,MX-style switch,Through-hole 1u with LED window,12,16,Kit,4 spare
+SW1-SW12 caps,White blank DSA,1u MX stem,12,16,Kit,4 spare
+E1 E2,EC11E with push switch,Vertical 5-pin plus 2 mounting tabs,2,2,Kit,Check shaft length and profile before choosing knobs
+D1-D12,SK6812 MINI-E,Reverse mount 3.2 x 2.8 mm,12,16,Kit,4 spare
+J1 display,0.91 inch I2C OLED,GND VCC SCL SDA,1,1,Kit,Verify 3.3 V operation and module dimensions
+H1-H6 screws,M3 x 16 mm,Machine screws,6,6,Kit,For the case. Verify length against assembled stack
+H1-H6 inserts,M3 heat-set insert,5 mm OD x 4 mm long,6,6,Kit,For the case. Measure the inserts before sizing bosses
+Spare,1N4148,Through-hole diode,0,20,Kit,All 20 spare. Each switch has a dedicated input
+Board,Agent Deck Rev A,99 x 99 mm two-layer FR-4 1.6 mm,1,0,Fabricate,Use AgentDeck-Gerbers.zip
+U1 headers,Pin header,1 x 7 straight male 2.54 mm,2,0,Self-source,Check for loose strips in the XIAO package first
+U2,MCP23017-E/SO,SOIC-28W 7.5 x 17.9 mm pitch 1.27 mm,1,0,Self-source,3.3 V I2C expander
+U3,SN74AHCT1G125DBVR,SOT-23-5,1,0,Self-source,5 V LED data buffer
+R1 R2,4.7 kOhm,0805 1% 0.125 W,2,0,Self-source,I2C pull-ups
+R3 R6,10 kOhm,0805 1% 0.125 W,2,0,Self-source,Reset pull-up and pixel data pull-down
+R4 R5,1 kOhm,0805 1% 0.125 W,2,0,Self-source,Fader filters
+R7,330 Ohm,0805 1% 0.125 W,1,0,Self-source,LED data series resistor
+C1,4.7 uF,0805 X5R 10 V,1,0,Self-source,5 V rail
+C2-C5,100 nF,0805 X7R 10 V,4,0,Self-source,Expander and buffer bypass plus both fader filters
+C6-C17,100 nF,0805 X7R 10 V,12,0,Self-source,One per LED on the underside
+J1,Pin header,1 x 4 straight male 2.54 mm,1,0,Self-source,OLED
+J2 J3,Pin header,1 x 3 straight male 2.54 mm,2,0,Self-source,Faders
+J1 cable,Display harness,4-way female 2.54 mm to module,1,0,Self-source,Check pin order at both ends
+J2 J3 cables,Fader harness,3-way female 2.54 mm to solder leads,2,0,Self-source,Wiper goes to the middle contact
+J2 J3 faders,Linear slide potentiometer,B10K single gang panel mount,2,0,Self-source,Choose travel and mounting holes with the case
+Fader caps,Slider cap,Match fader lever,2,0,Self-source,Check whether included with faders
+E1 E2 knobs,Encoder knob,Up to 18 mm diameter target,2,0,Self-source,Match the actual shafts and allow press travel
+USB,USB-C data cable,Host to XIAO,1,0,Self-source,Check plug clearance at rear wall
+Optional display,Larger I2C OLED,3.3 V compatible,0,0,Optional self-source,Replaces the kit display and needs a matching window and harness

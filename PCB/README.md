@@ -1,0 +1,113 @@
+# Agent Deck main board · Rev A
+
+[KiCad project](AgentDeck.kicad_pro) · [Schematic PDF](docs/schematic.pdf) · [Parts list](BOM.csv) · [Board STEP](AgentDeck.step) · [Gerbers and drills](AgentDeck-Gerbers.zip) · [1:1 fit sheet](docs/board-fit.pdf)
+
+Rev A fits the twelve keys, both clickable dials and the XIAO on a 99 × 99 mm board. The kit OLED and two panel faders plug into headers. That leaves room to move the display and faders when fitting the 140 × 120 mm case.
+
+**Build status** — KiCad 10.0.9 reported [zero ERC errors or warnings](checks/erc.txt), [zero DRC violations and zero unconnected pads](checks/drc.txt). The board matches the schematic. No boards have been built or tested yet. The [bench firmware](../Firmware/README.md) uses a different pin map. Keep it off Rev A.
+
+| Top with USB at the rear | Underside |
+| --- | --- |
+| ![Board with the twelve switches and both encoders](docs/top.png) | ![Reverse LEDs, bypass capacitors and fader filter capacitors](docs/bottom.png) |
+
+## Parts to set aside
+
+The [parts list](BOM.csv) includes quantities for one board and separates the kit from purchases. Use 12 of the 16 switches, white caps and MINI-E LEDs. Each switch goes to its own input, so all 20 through-hole diodes are spare. Save the six screws and inserts for the case.
+
+Source the expander, data buffer, passives, headers, leads, two 10 kΩ linear faders and knobs separately. Check the XIAO bag for loose pin strips first. The kit 0.91 inch display is the default. A wider display would need a separate purchase and a new fit check.
+
+## Wiring
+
+Read the board from above with the USB socket at the top. The square pad is pin 1 on each header. **J1 runs GND → VCC → SCL → SDA from left to right.** VCC is 3.3 V. Check the cable end to end before connecting the display.
+
+| Header | Pin 1 | Pin 2 | Pin 3 | Pin 4 |
+| --- | --- | --- | --- | --- |
+| J1 · OLED | GND | VCC (3.3 V) | SCL | SDA |
+| J2 · volume | 3.3 V | Wiper | GND | |
+| J3 · brightness | 3.3 V | Wiper | GND | |
+
+J2 and J3 read top to bottom. Connect the high end of each fader to pin 1. R4/C3 and R5/C4 filter the two wipers. Keep the leads clear of the encoder tabs and switch pins.
+
+### Controller
+
+| XIAO | RP2040 | Connection |
+| --- | --- | --- |
+| D0, D1 | GP26, GP27 | Volume and brightness ADC inputs |
+| D2, D3 | GP28, GP29 | E1 A and B |
+| D4, D5 | GP6, GP7 | I²C1 SDA and SCL shared by U2 and J1 |
+| D6, D7 | GP0, GP1 | E2 A and B |
+| D8 | GP2 | Pixel data through U3 and R7 to D1 |
+| D9, D10 | GP4, GP3 | Spare |
+
+Use pull-ups for both quadrature pairs. The encoder commons, switch returns and metal tabs go to ground. U2 has A0–A2 grounded, so its 7-bit address is `0x20`. R1 and R2 pull the bus up to 3.3 V. Check for additional pull-ups on the OLED and confirm its address, resolution and driver before setting up the display.
+
+### Key and LED order
+
+Each cell gives the switch, label, expander pin and LED. LED numbers start at 1. Data enters at the upper right, crosses the middle row in the opposite direction and ends at the lower left.
+
+| Left | | | Right |
+| --- | --- | --- | --- |
+| SW1 · A1 · GPB0 · D4 | SW2 · A2 · GPB1 · D3 | SW3 · NEW · GPB2 · D2 | SW4 · VOICE · GPB3 · D1 |
+| SW5 · A3 · GPB4 · D5 | SW6 · A4 · GPB5 · D6 | SW7 · STOP · GPA0 · D7 | SW8 · FOCUS · GPA1 · D8 |
+| SW9 · A5 · GPA2 · D12 | SW10 · A6 · GPA3 · D11 | SW11 · REVIEW · GPA4 · D10 | SW12 · PROFILE · GPA5 · D9 |
+
+E1 clicks on GPB6 and E2 on GPA6. Poll bits 0–6 on each bank and enable the internal pull-ups. A press reads low. Leave GPA7 and GPB7 unconnected per the [MCP23017 data sheet](https://ww1.microchip.com/downloads/aemDocuments/documents/APID/ProductDocuments/DataSheets/MCP23017-Data-Sheet-DS20001952.pdf). Debounce the switches in firmware.
+
+[![KiCad schematic with controller, expander, panel wiring, keys, dials and LED chain](docs/schematic.png)](docs/schematic.pdf)
+
+## Mechanical reference
+
+All dimensions are in mm from the top left of the board, increasing right and down. The [STEP file](AgentDeck.step) uses the same corner and negative Y toward the dials. It includes approximate models for the XIAO, MX switches and EC11Es. Use measured heights for the switch plate, keycaps, knobs and USB opening. The display, faders, wiring and case are separate from this board model.
+
+| Feature | X | Y |
+| --- | --- | --- |
+| Six Ø3.2 mounting holes | 4.5, 44, 94.5 | 4.5, 94.5 |
+| Switch centres | 13.5, 32.55, 51.60, 70.65 | 31.6, 50.65, 69.70 |
+| Encoder axes | 23, 61.10 | 88.5 |
+| XIAO centre | 62 | 10.5 |
+| J1 pin 1 | 18 | 10 |
+| J2 and J3 pin 1 | 94 | 59, 75 |
+
+Print the [fit sheet](docs/board-fit.pdf) at actual size. Verify its 50 mm scale, then check a loose switch, an encoder and the two 7-pin strips against the holes. The XIAO rows are 15.24 mm apart. The USB socket projects about 1.45 mm past the edge in the reference model. Leave space for the cable moulding.
+
+## Fabrication
+
+The [fabrication ZIP](AgentDeck-Gerbers.zip) contains nine Gerber X2 plots, the job file and separate metric Excellon files for plated and unplated holes. The profile follows the centre of the 0.05 mm Edge.Cuts stroke. Check the manufacturer's preview for one 99 × 99 outline with R3 corners, twelve internal windows and four plated slots.
+
+| Feature | Rev A |
+| --- | --- |
+| Stack | 2 layers, 1.6 mm FR-4, 1 oz copper target |
+| Track width | 0.20 signals, 0.35 on 3.3 V, 0.50 on 5 V |
+| Minimum copper spacing / edge clearance | 0.20 / 0.30 |
+| Through vias | Ø0.65 pad, Ø0.30 drill |
+| LED milling | 3.70 × 3.30, R0.50 corners, 0.35 pad-to-edge clearance |
+| Plated encoder slots | 2.8 × 1.5 |
+| Drill counts | 169 plated including 4 slots, 42 unplated |
+
+Confirm the board house can mill the R0.50 internal corners and route the plated slots. Check the actual kit footprint and switch light window before placing an order.
+
+[![Front copper in red and rear copper in blue with the ground fills hidden](docs/routing.png)](docs/routing.png)
+
+The routing view hides the ground fills. Both copper layers in the fabrication files have stitched ground pours.
+
+### Recheck after changes
+
+Open the project with KiCad 10 and the standard footprint libraries installed. The project includes its own symbols and the two custom footprints under `Deck.pretty`. Save the schematic and refill the board zones before plotting. From this directory run
+
+```sh
+kicad-cli sch erc --severity-all --exit-code-violations -o checks/erc.txt AgentDeck.kicad_sch
+kicad-cli pcb drc --refill-zones --all-track-errors --schematic-parity --severity-all --exit-code-violations -o checks/drc.txt AgentDeck.kicad_pcb
+```
+
+## First board checks
+
+1. Fit U2, U3 and the passives. On the back, solder one MINI-E first. Its lens faces through the window. The dot marks pad 1 (VDD). Check the other pads against the [MINI-E drawing](https://cdn-shop.adafruit.com/product-files/4960/4960_SK6812MINI-E_REV02_EN.pdf) before fitting the rest.
+2. With USB disconnected, check for shorts between ground, 3.3 V and 5 V. Fit the XIAO with USB facing the board edge. Verify J1 voltage and polarity before plugging in the OLED.
+3. With Rev A firmware, start with the LEDs dark. Test one dim pixel, then walk a single light through D1–D12. Measure the USB draw before raising brightness. Set a combined current limit for the strip with headroom for the controller, display and expander. Avoid an unrestricted full-white test.
+4. Scan the bus, verify U2 and the OLED, then test each key, both switch clicks and both rotation directions. Sweep both sliders to check travel and direction before closing the case.
+
+### Footprint references
+
+- [Seeed XIAO RP2040 pinout](https://wiki.seeedstudio.com/XIAO-RP2040/) and [Seeed DIP footprint](https://github.com/Seeed-Studio/OPL_Kicad_Library/blob/master/Seeed%20Studio%20XIAO%20Series%20Library/XIAO-RP2040-DIP.kicad_mod)
+- [MX-style switch drawing](https://cdn.shopify.com/s/files/1/0565/8070/2297/files/SPEC-KS-3Y10B050NW-X1-Yellow_Switch.pdf?v=1675841028) and [EC11E drawing](https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/6727/alps_alps-s-a0008379064-1-1733314-1-13.pdf)
+- [SN74AHCT1G125 buffer](https://www.ti.com/product/SN74AHCT1G125)
