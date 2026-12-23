@@ -35,7 +35,7 @@ Start each launcher in its own macOS Terminal tab or window. Press a session key
 
 The first press may ask for permission to control Terminal. If you declined it, check **System Settings → Privacy & Security → Automation** for the app running `npm start`. The launcher reports its process ID and terminal device to the local server. The server checks that they still match before selecting the tab. Neither value appears in the browser. Other terminals, tmux and screen get deck selection only.
 
-For the [one-key RP2040 prototype](../Firmware/README.md), set `DECK_PORT` to the board's USB serial device when starting the companion. Leaving it unset keeps the USB connection disabled.
+For [Rev A](../Firmware/README.md#install) or the [one-key prototype](../Firmware/bench/README.md), set `DECK_PORT` to the board's USB serial device when starting the companion. Leaving it unset keeps the USB connection disabled. The provider filter applies to Focus on both the live web deck and Rev A. Direct session keys can still select any live tab.
 
 ## Check a menu
 

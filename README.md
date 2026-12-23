@@ -1,6 +1,6 @@
 # Agent Deck
 
-Agent Deck is a USB control surface for managing coding sessions on a Mac. Six keys show which sessions are running, waiting for input or finished. Pressing Focus on the virtual deck brings the next waiting session's Terminal tab forward.
+Agent Deck is a USB control surface for managing coding sessions on a Mac. Six keys show which sessions are running, waiting for input or finished. Press Focus to bring the next waiting session's Terminal tab forward.
 
 [Fusion assembly](CAD/AgentDeck.step) · [Print and build](docs/assembly.md) · [Parts list](PCB/BOM.csv) · [Production files](production/) · [Companion](Companion/README.md)
 
@@ -31,22 +31,19 @@ KiCad 10.0.9 reports [zero ERC errors or warnings](PCB/checks/erc.txt), [zero DR
 
 The [full BOM](PCB/BOM.csv) lists values, packages and spares. **The kit OLED and the Waveshare module use different pin orders.** Follow the [display wiring table and cable notes](docs/assembly.md#panel-hardware) before powering J1.
 
-## Controls
+## Rev A controls
 
-| Control | Proposed function |
-| --- | --- |
-| Display | Selected agent, project label, live state, and dial assignments |
-| Agent keys A1–A6 | Show session status and focus the assigned terminal |
-| Command 1 | New session |
-| Command 2 | Push-to-talk / supported dictation |
-| Command 3 | Interrupt the selected session |
-| Command 4 | Focus the next agent waiting for attention |
-| Command 5 | Review selected session output or a pending request |
-| Command 6 | Switch profile / workspace |
-| Dial 1 | Reasoning effort, when supported |
-| Dial 2 | Scroll output or switch view |
-| Left fader | System volume |
-| Right fader | Supported display brightness |
+Follow the [installation guide](Firmware/README.md#install) to load both the [XIAO runtime](production/firmware.uf2) and the [CIRCUITPY files](production/CIRCUITPY/). The [one-key prototype](Firmware/bench/README.md) has different wiring.
+
+| Left | | | Right |
+| --- | --- | --- | --- |
+| A1 | A2 | NEW · Command-N | VOICE · hold F18 |
+| A3 | A4 | STOP · hold 0.8 s for Control-C | FOCUS · next waiting session |
+| A5 | A6 | REVIEW · session counts | PROFILE · filter Focus by provider |
+
+Press A1–A6 to focus a live session. Turn the left dial to preview its project and state on the OLED, then click to bring its tab forward. The right dial scrolls. Click it to switch between lines and pages. The faders send relative volume and brightness changes on supported hosts.
+
+**NEW, VOICE and STOP go to the foreground app.** Check which window is active before holding STOP. Previewing a session leaves that window alone.
 
 ## Companion
 
@@ -60,7 +57,7 @@ The [companion](Companion/README.md) tracks Claude Code and Codex sessions start
 - [x] Route the Rev A board and export the Gerbers, drills and [board STEP](PCB/AgentDeck.step).
 - [ ] Check the physical parts against the printout.
 - [x] Model the assembled deck and export the individual printable case parts.
-- [ ] Write and test the full-deck firmware. The [one-key prototype](Firmware/README.md) uses different wiring.
+- [x] Package the Rev A firmware and test the controls and serial link with stand-in peripherals.
 - [ ] Assemble the board, measure USB current and verify the controls with live sessions.
 
 ## Inspiration and references

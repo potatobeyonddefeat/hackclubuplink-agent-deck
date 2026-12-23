@@ -76,7 +76,7 @@ export class Companion {
 
   // A slot can be reassigned while another tab still has its old controls open.
   handle({ action, id, slot, provider, project, state, steps }) {
-    if (this.claude && !['select', 'focus'].includes(action)) return false
+    if (this.claude && !['select', 'focus', 'profile'].includes(action)) return false
     const deck = this.deck
     const session = deck.sessions.get(slot)
     if (action === 'select' || action === 'remove') {

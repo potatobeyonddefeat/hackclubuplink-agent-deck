@@ -4,7 +4,7 @@
 
 Rev A fits the twelve keys, both clickable dials and the XIAO on a 99 × 99 mm board. The OLED and two panel faders connect by cable. That leaves room to move the display and faders when fitting the 140 × 120 mm case.
 
-**Build status** — KiCad 10.0.9 reported [zero ERC errors or warnings](checks/erc.txt), [zero DRC violations and zero unconnected pads](checks/drc.txt). The board matches the schematic. All PCB checks are enabled, including courtyard, footprint type and via alignment checks. No boards have been built or tested yet. The [bench firmware](../Firmware/README.md) uses a different pin map. Keep it off Rev A.
+**Build status** — KiCad 10.0.9 reported [zero ERC errors or warnings](checks/erc.txt), [zero DRC violations and zero unconnected pads](checks/drc.txt). The board matches the schematic. All PCB checks are enabled, including courtyard, footprint type and via alignment checks. No boards have been built or tested yet. Use the [Rev A firmware](../Firmware/README.md). The [bench firmware](../Firmware/bench/README.md) uses a different pin map.
 
 | Top with USB at the rear | Underside |
 | --- | --- |
@@ -105,7 +105,7 @@ kicad-cli pcb drc --refill-zones --all-track-errors --schematic-parity --severit
 
 1. Fit U2, U3 and the passives. On the back, solder one MINI-E first. Its lens faces through the window. The dot marks pad 1 (VDD). Check the other pads against the [MINI-E drawing](https://cdn-shop.adafruit.com/product-files/4960/4960_SK6812MINI-E_REV02_EN.pdf) before fitting the rest.
 2. With USB disconnected, check for shorts between ground, 3.3 V and 5 V. Fit the XIAO with USB facing the board edge. Verify J1 voltage and polarity before plugging in the OLED.
-3. With Rev A firmware, start with the LEDs dark. Test one dim pixel, then walk a single light through D1–D12. Measure the USB draw before raising brightness. Set a combined current limit for the strip with headroom for the controller, display and expander. Avoid an unrestricted full-white test.
+3. With Rev A firmware, hold REVIEW (SW11) while resetting the XIAO. One dim green pixel walks from D1 to D12. Check D1 first and repeat with the rest of the chain fitted. Measure the USB draw before raising brightness. Leave headroom for the controller, display and expander. Avoid an unrestricted full-white test.
 4. Scan the bus, verify U2 and the OLED, then test each key, both switch clicks and both rotation directions. Sweep both sliders to check travel and direction before closing the case.
 
 ### Footprint references

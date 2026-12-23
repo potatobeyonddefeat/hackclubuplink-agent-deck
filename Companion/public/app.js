@@ -167,7 +167,7 @@ function render() {
   $('#connection span').textContent = !online ? 'Reconnecting…' : pluggedIn ? 'Connected' : 'Disconnected'
   $('#toggle-connection span').textContent = connected() ? 'Disconnect deck' : 'Reconnect deck'
   for (const control of document.querySelectorAll('.surface button, .surface input')) {
-    const simulatorOnly = ['mic', 'stop', 'profile', 'new-session', 'effort'].includes(control.id)
+    const simulatorOnly = ['mic', 'stop', 'new-session', 'effort'].includes(control.id)
     control.disabled = !connected() || (live && simulatorOnly)
   }
   for (const slot of slots) {

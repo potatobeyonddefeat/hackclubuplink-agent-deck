@@ -2,19 +2,25 @@ import { autoDetect } from '@serialport/bindings-cpp'
 import { SerialPortStream } from '@serialport/stream'
 import { slots } from './public/controls.js'
 
-// The encoder previews one key at a time. Only the button raises a tab.
+function summary(session) {
+  const { id, slot, provider, project, state } = session
+  return { id, slot, provider, project: project.replace(/[^ -~]/gu, '?').slice(0, 16), state }
+}
+
+// Keep the preview independent of the active Terminal tab.
 export function connectDeck(port, live) {
   let current
-  let ready = false
+  let version
   let last
   let input = ''
 
   function display(refresh = false) {
-    if (!ready) return
-    const frame = JSON.stringify(current ? {
-      id: current.id, slot: current.slot, provider: current.provider,
-      project: current.project.replace(/[^ -~]/gu, '?').slice(0, 16), state: current.state,
-    } : null)
+    if (!version) return
+    const frame = JSON.stringify(version === 2 ? {
+      preview: current?.slot ?? null,
+      profile: live.deck.profile,
+      sessions: Array.from(live.deck.sessions.values(), summary),
+    } : current ? summary(current) : null)
     if (refresh || frame !== last) port.write(frame + '\n')
     last = frame
   }
@@ -27,18 +33,30 @@ export function connectDeck(port, live) {
   })
 
   function command(line) {
-    if (line === 'DECK 1') {
-      ready = true
+    if (line === 'DECK 1' || line === 'DECK 2') {
+      version = Number(line.at(-1))
       return display(true)
     }
-    if (!ready || !current) return
+    if (version === 2) {
+      if (line === 'PROFILE') return live.handle({ action: 'profile' })
+      if (line === 'FOCUS') return live.handle({ action: 'focus' })
+      if (line.startsWith('PRESS ')) {
+        const [, slot, id, extra] = line.split(' ')
+        const session = live.deck.sessions.get(slot)
+        if (extra === undefined && session && session.id === id && session.state !== 'stale') {
+          live.handle({ action: 'select', id, slot })
+        }
+        return
+      }
+    }
+    if (!version || !current) return
     if (line === 'NEXT' || line === 'PREV') {
       const keys = slots.filter(key => live.deck.sessions.has(key))
       const step = line === 'NEXT' ? 1 : -1
       const index = (keys.indexOf(current.slot) + step + keys.length) % keys.length
       current = live.deck.sessions.get(keys[index])
       display()
-    } else if (line === 'PRESS ' + current.id && current.state !== 'stale') {
+    } else if (version === 1 && line === 'PRESS ' + current.id && current.state !== 'stale') {
       live.handle({ action: 'select', id: current.id, slot: current.slot })
     }
   }
@@ -46,9 +64,9 @@ export function connectDeck(port, live) {
   port.on('data', chunk => {
     for (const char of chunk.toString('utf8')) {
       if (char === '\n') {
-        command(input)
+        if (input.length <= 64) command(input)
         input = ''
-      } else if (input.length < 64) input += char
+      } else if (input.length <= 64) input += char
     }
   })
   port.once('close', unsubscribe)

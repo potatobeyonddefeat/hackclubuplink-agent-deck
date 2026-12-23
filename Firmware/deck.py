@@ -1,0 +1,103 @@
+"""Panel order follows SW1 through SW12, then the two encoder switches."""
+
+import json
+
+KEYS = ("A1", "A2", "NEW", "VOICE", "A3", "A4", "STOP", "FOCUS",
+        "A5", "A6", "REVIEW", "PROFILE", "BROWSE", "SCROLL")
+PIXELS = (3, 2, 1, 0, 4, 5, 6, 7, 11, 10, 9, 8)
+STATES = {
+    "idle": (0, 7, 2), "running": (0, 12, 45), "completed": (0, 38, 6),
+    "waiting": (46, 16, 0), "failed": (42, 0, 0), "menu": (24, 0, 30),
+    "stale": (0, 0, 0)
+}
+
+
+def key_mask(a, b):
+    # GPIOA/B are active low. Bit 7 is never an input.
+    return ~((b & 63) | ((a & 63) << 6) | ((b & 64) << 6) | ((a & 64) << 7)) & 0x3fff
+
+
+class Buttons:
+    def __init__(self):
+        self.raw = None
+        self.changed = [0] * len(KEYS)
+
+    def update(self, mask, now):
+        if self.raw is None:
+            self.raw = self.stable = mask
+        transitions = mask ^ self.raw
+        self.raw = mask
+        for i, key in enumerate(KEYS):
+            bit = 1 << i
+            if transitions & bit:
+                self.changed[i] = now
+            elif (mask ^ self.stable) & bit and now - self.changed[i] >= .02:
+                self.stable ^= bit
+                yield key, bool(mask & bit)
+
+
+class Fader:
+    def __init__(self):
+        self.average = None
+
+    def update(self, sample):
+        if self.average is None:
+            self.average = sample
+            self.level = (sample + 2048) // 4096
+            return 0
+        self.average = (self.average * 3 + sample) // 4
+        # The dead band prevents chatter at the boundary between two steps.
+        offset = self.average - self.level * 4096
+        if abs(offset) < 2800:
+            return 0
+        step = 1 if offset > 0 else -1
+        self.level += step
+        return step
+
+
+def frame(line):
+    data = json.loads(bytes(line).decode())
+    sessions = data["sessions"]
+    if not isinstance(sessions, list) or len(sessions) > 6:
+        raise ValueError()
+    by_slot = {}
+    for item in sessions:
+        slot = item["slot"]
+        if slot not in ("A1", "A2", "A3", "A4", "A5", "A6") or slot in by_slot:
+            raise ValueError()
+        if item["state"] not in STATES:
+            raise ValueError()
+        for name, limit in (("id", 36), ("provider", 16), ("project", 16)):
+            value = item[name]
+            if not isinstance(value, str) or not 1 <= len(value) <= limit:
+                raise ValueError()
+            if any(ord(char) < 32 or ord(char) > 126 for char in value):
+                raise ValueError()
+        by_slot[slot] = item
+    if data["profile"] not in ("All", "Claude Code", "Codex"):
+        raise ValueError()
+    preview = data["preview"]
+    if (by_slot and preview not in by_slot) or (not by_slot and preview is not None):
+        raise ValueError()
+    return by_slot, preview, data["profile"]
+
+
+def pixels(sessions, preview, pressed):
+    buf = bytearray(36)
+    for i, key in enumerate(KEYS[:12]):
+        if key.startswith("A"):
+            item = sessions.get(key)
+            if not item or item["state"] == "stale":
+                continue
+            r, g, b = STATES[item["state"]]
+            if key == preview:
+                r, g, b = r + 5, g + 5, b + 5
+        else:
+            r, g, b = (12, 12, 12) if pressed & (1 << i) else (2, 2, 3)
+        index = 3 * PIXELS[i]
+        buf[index], buf[index + 1], buf[index + 2] = g, r, b
+    total = sum(buf)
+    if total > 384:
+        for i, value in enumerate(buf):
+            buf[i] = value * 384 // total
+    return buf
