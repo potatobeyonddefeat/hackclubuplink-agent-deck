@@ -20,6 +20,7 @@ test('the launcher reports status changes without forwarding dialog text', async
     pid: 42, sessionId: 'test', status, waitingFor: 'private question',
   }))
 
+  let menu = false
   const events = []
   const signal = AbortSignal.timeout(4000)
   const next = () => once(child, 'reported', { signal })
@@ -29,7 +30,7 @@ test('the launcher reports status changes without forwarding dialog text', async
     events.push(event)
     child.emit('reported')
     return true
-  }, directory)
+  }, { directory, menuVisible: () => menu })
   await opened
   await delay(350)
   await writeFile(file, '{')
@@ -37,7 +38,16 @@ test('the launcher reports status changes without forwarding dialog text', async
   const closed = next()
   await write('idle')
   await closed
+  // Some inline menus leave the process status at idle throughout.
+  const visible = next()
+  menu = true
+  await visible
+  const hidden = next()
+  menu = false
+  await hidden
   assert.deepEqual(events, [
+    { session_id: 'test', hook_event_name: 'DialogOpen' },
+    { session_id: 'test', hook_event_name: 'DialogClose' },
     { session_id: 'test', hook_event_name: 'DialogOpen' },
     { session_id: 'test', hook_event_name: 'DialogClose' },
   ])

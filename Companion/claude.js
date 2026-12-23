@@ -37,10 +37,14 @@ for (const name of [
 
 // --settings applies to this process only. Leave the user's settings files alone.
 const port = process.env.PORT ?? '4173'
-const child = spawn('claude', ['--settings', JSON.stringify({ hooks }), ...args], {
-  stdio: 'inherit',
-  env: { ...process.env, AGENT_DECK_PORT: port },
-})
-child.on('error', error => console.error(error.message))
-child.on('close', code => { process.exitCode = code ?? 1 })
-if (child.pid && process.stdin.isTTY) watchDialogs(child, event => postEvent(event, port))
+const cliArgs = ['--settings', JSON.stringify({ hooks }), ...args]
+const env = { ...process.env, AGENT_DECK_PORT: port }
+if (process.stdin.isTTY && process.stdout.isTTY && !args.includes('-p') && !args.includes('--print')) {
+  const { launchTerminal } = await import('./terminal.js')
+  const { child, menuVisible } = launchTerminal(cliArgs, env)
+  watchDialogs(child, event => postEvent(event, port), { menuVisible })
+} else {
+  const child = spawn('claude', cliArgs, { stdio: 'inherit', env })
+  child.on('error', error => console.error(error.message))
+  child.on('close', code => { process.exitCode = code ?? 1 })
+}
