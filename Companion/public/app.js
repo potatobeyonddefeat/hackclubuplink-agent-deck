@@ -1,12 +1,14 @@
-import { Deck, clamp, efforts, slots, states } from './deck.js'
+import { clamp, efforts, slots, states } from './controls.js'
 
 const $ = selector => document.querySelector(selector)
 const clock = new Intl.DateTimeFormat('en-GB', { timeStyle: 'medium' })
 const shortState = state => state === 'waiting' ? 'Waiting' : states[state]
 const shortName = session => session.provider === 'Claude Code' ? 'Claude' : 'Codex'
 
-let deck = new Deck()
-let demoTimer
+const faders = { volume: 65, brightness: 50 }
+let deck = { sessions: new Map(), waiting: [], history: [] }
+let online = false
+let pluggedIn = true
 let screenTimer
 let historyIndex = 0
 let recording = false
@@ -20,10 +22,52 @@ function element(tag, text, className) {
   return node
 }
 
+function connected() {
+  return online && pluggedIn
+}
+
+async function send(action, fields = {}) {
+  if (!online) return
+  try {
+    const response = await fetch('/api/actions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action, ...fields }),
+    })
+    if (!response.ok) flash('Unavailable', 'Check selection')
+  } catch {
+    flash('Offline', 'Retry later')
+  }
+}
+
+function receive(data) {
+  const previous = deck.current?.id
+  const sessions = new Map(data.sessions.map(session => [session.slot, session]))
+  deck = {
+    ...data, sessions,
+    current: sessions.get(data.selected),
+    freeSlot: slots.find(slot => !sessions.has(slot)),
+  }
+  historyIndex = 0
+  if (reviewedSession) {
+    reviewedSession = data.sessions.find(s => s.id === reviewedSession.id)
+    if (!reviewedSession) $('#log').close()
+  }
+  render()
+  if (!connected() || recording) return
+  if (previous && deck.current && previous !== deck.current.id) {
+    $('.display small').textContent = deck.selected + ' · ' + deck.current.project
+    screenTimer = setTimeout(showScreen, 1800)
+  }
+  if (data.action === 'effort') flash('Effort', deck.current.effort)
+  if (data.action === 'profile') flash('Filter', deck.profile)
+  if (data.action === 'focus' && !deck.focusQueue.length) flash('None waiting', deck.profile)
+}
+
 function showScreen() {
   const screen = $('.display')
   const current = deck.current
-  if (!deck.connected) return screen.replaceChildren(element('b', 'Disconnected'))
+  if (!connected()) return screen.replaceChildren(element('b', 'Disconnected'))
   if (recording) return screen.replaceChildren(element('b', 'Mic on'), 'SIMULATED')
   if (!current) return screen.replaceChildren(element('b', 'No sessions'))
   const status = element('span', shortState(current.state))
@@ -39,7 +83,7 @@ function showScreen() {
 }
 
 function flash(label, value) {
-  if (!deck.connected || recording) return
+  if (!connected() || recording) return
   clearTimeout(screenTimer)
   $('.display').replaceChildren(element('b', label), element('span', value))
   screenTimer = setTimeout(showScreen, 1500)
@@ -47,10 +91,11 @@ function flash(label, value) {
 
 function renderSessions() {
   $('#count').textContent = deck.sessions.size + ' / 6'
+  $('.panel').inert = !online
   $('#new').disabled = !deck.freeSlot
   $('#demo').disabled = !deck.current
-  $('#demo span').textContent = demoTimer ? 'Pause demo' : 'Run demo'
-  $('#demo use').setAttribute('href', demoTimer ? '#pause' : '#play')
+  $('#demo span').textContent = deck.playing ? 'Pause demo' : 'Run demo'
+  $('#demo use').setAttribute('href', deck.playing ? '#pause' : '#play')
   const list = $('#sessions')
   for (const slot of slots) {
     const session = deck.sessions.get(slot)
@@ -59,13 +104,15 @@ function renderSessions() {
       row?.remove()
       continue
     }
-    if (!row) {
+    if (row?.dataset.id !== session.id) {
+      row?.remove()
       row = element('button', '', 'session')
       row.id = 'row-' + slot
+      row.dataset.id = session.id
       const identity = element('span', '', 'identity')
       identity.append(element('b', session.provider), element('small', session.project))
       row.append(element('span', slot, 'slot'), identity, element('span', '', 'badge'))
-      row.onclick = () => deck.selected === slot ? openLog(session) : selectSession(slot)
+      row.onclick = () => deck.selected === slot ? openLog(deck.current) : selectSession(slot)
       const next = [...list.children].find(node => node.id > row.id)
       list.insertBefore(row, next ?? null)
     }
@@ -86,15 +133,16 @@ function render() {
   clearTimeout(screenTimer)
   showScreen()
   renderSessions()
-  document.body.classList.toggle('offline', !deck.connected)
-  $('#connection span').textContent = deck.connected ? 'Connected' : 'Disconnected'
-  $('#toggle-connection span').textContent = deck.connected ? 'Disconnect deck' : 'Reconnect deck'
+  document.body.classList.toggle('offline', !connected())
+  $('#connection').disabled = !online
+  $('#connection span').textContent = !online ? 'Reconnecting…' : pluggedIn ? 'Connected' : 'Disconnected'
+  $('#toggle-connection span').textContent = connected() ? 'Disconnect deck' : 'Reconnect deck'
   for (const control of document.querySelectorAll('.surface button, .surface input')) {
-    control.disabled = !deck.connected
+    control.disabled = !connected()
   }
   for (const slot of slots) {
     const button = $('#' + slot)
-    const session = deck.connected && deck.sessions.get(slot)
+    const session = connected() && deck.sessions.get(slot)
     if (session) button.dataset.state = session.state
     else delete button.dataset.state
     button.setAttribute('aria-pressed', !!session && deck.selected === slot)
@@ -111,31 +159,25 @@ function render() {
 
 function showActivity() {
   const entry = deck.history[historyIndex]
+  if (!online || !entry) {
+    $('footer time').textContent = ''
+    $('#latest').textContent = online ? 'Ready' : 'Waiting for companion'
+    return
+  }
   $('footer time').textContent = clock.format(entry.time)
-  const prefix = entry.session ? entry.session.slot + ' · ' + entry.session.provider + ' — ' : ''
+  const prefix = entry.slot ? entry.slot + ' · ' + entry.provider + ' — ' : ''
   $('#latest').textContent = prefix + entry.message
 }
 
 function renderFader(id) {
   const control = $('#' + id)
-  control.querySelector('input').value = deck[id]
-  control.style.setProperty('--level', (100 - deck[id]) + '%')
-  $('#' + id + '-value').value = deck[id] + '%'
+  control.querySelector('input').value = faders[id]
+  control.style.setProperty('--level', (100 - faders[id]) + '%')
+  $('#' + id + '-value').value = faders[id] + '%'
 }
 
 function selectSession(slot) {
-  deck.select(slot)
-  showSelection()
-}
-
-function showSelection() {
-  historyIndex = 0
-  render()
-  const session = deck.current
-  if (deck.connected && !recording) {
-    $('.display small').textContent = session.slot + ' · ' + session.project
-    screenTimer = setTimeout(showScreen, 1800)
-  }
+  send('select', { slot, id: deck.sessions.get(slot).id })
 }
 
 function renderLog() {
@@ -144,9 +186,9 @@ function renderLog() {
   $('#details').hidden = !session
   if (session) $('#details').textContent = [session.project, states[session.state], session.effort + ' effort'].join(' · ')
   $('#remove').hidden = !session
-  const items = deck.history.filter(event => !session || event.session === session).map(event => {
+  const items = deck.history.filter(event => !session || event.id === session.id).map(event => {
     const row = element('li', '')
-    const prefix = !session && event.session ? event.session.slot + ' · ' : ''
+    const prefix = !session && event.slot ? event.slot + ' · ' : ''
     row.append(element('time', clock.format(event.time)), element('span', prefix + event.message))
     return row
   })
@@ -171,52 +213,29 @@ function newSession(slot = deck.freeSlot) {
 $('#create').onsubmit = event => {
   event.preventDefault()
   const data = new FormData(event.target)
-  deck.add(data.get('provider'), data.get('project').trim(), targetSlot)
+  send('add', { provider: data.get('provider'), project: data.get('project'), slot: targetSlot })
   $('#editor').close()
-  showSelection()
 }
 
 $('#remove').onclick = () => {
-  deck.remove(reviewedSession.slot)
+  const { slot, id } = reviewedSession
+  send('remove', { slot, id })
   $('#log').close()
-  historyIndex = 0
-  if (!deck.current) pauseDemo()
-  render()
 }
 
-function pauseDemo() {
-  clearInterval(demoTimer)
-  demoTimer = null
-}
-
-$('#demo').onclick = () => {
-  if (demoTimer) pauseDemo()
-  else {
-    historyIndex = 0
-    deck.advanceDemo()
-    demoTimer = setInterval(() => {
-      deck.advanceDemo()
-      render()
-    }, 2200)
-  }
-  render()
-}
-
+$('#demo').onclick = () => send(deck.playing ? 'pause' : 'play')
 $('#reset').onclick = () => {
-  pauseDemo()
-  deck = new Deck()
-  historyIndex = 0
+  pluggedIn = true
   recording = false
-  $('#sessions').replaceChildren()
-  render()
+  faders.volume = 65
+  faders.brightness = 50
+  send('reset')
 }
 
 $('#toggle-connection').onclick = () => {
   $('#connection-menu').hidePopover()
   recording = false
-  historyIndex = 0
-  deck.connected = !deck.connected
-  deck.log(deck.connected ? 'Deck connected' : 'Deck disconnected', null)
+  pluggedIn = !pluggedIn
   render()
 }
 
@@ -229,43 +248,22 @@ for (const state of Object.keys(states)) {
   button.dataset.state = state
   button.title = states[state]
   button.innerHTML = '<svg><use href="#' + state + '"/></svg>' + shortState(state)
-  button.onclick = () => {
-    pauseDemo()
-    deck.setState(deck.selected, state)
-    historyIndex = 0
-    render()
-  }
+  button.onclick = () => send('setState', { id: deck.current.id, state })
   $('#states').append(button)
 }
 
 const commands = [
   ['new-session', 'New session', () => newSession()],
   ['mic', 'Hold to talk', () => setMic(!recording)],
-  ['stop', 'Interrupt', () => {
-    if (deck.current?.state === 'running') pauseDemo()
-    deck.interrupt()
-    historyIndex = 0
-    render()
-  }],
-  ['focus', 'Focus waiting', () => {
-    if (deck.focusWaiting()) return showSelection()
-    historyIndex = 0
-    render()
-    flash('None waiting', deck.profile)
-  }],
+  ['stop', 'Interrupt', () => send('interrupt', { id: deck.current?.id })],
+  ['focus', 'Focus waiting', () => send('focus')],
   ['review', 'Review session', () => openLog(deck.current)],
-  ['profile', 'Focus filter', () => {
-    deck.cycleProfile()
-    historyIndex = 0
-    render()
-    flash('Filter', deck.profile)
-  }],
+  ['profile', 'Focus filter', () => send('profile')],
 ]
 
 function setMic(on) {
   if (recording === on) return
   recording = on
-  deck.log(on ? 'Simulated microphone on' : 'Simulated microphone off')
   historyIndex = 0
   render()
 }
@@ -348,21 +346,19 @@ window.addEventListener('blur', () => setMic(false))
 document.addEventListener('keydown', event => {
   if (event.repeat || event.metaKey || event.ctrlKey || event.altKey || $('dialog[open]')) return
   if (event.key === '?') $('#guide').showModal()
-  if (deck.connected && /^[1-6]$/.test(event.key)) $('#A' + event.key).click()
+  if (connected() && /^[1-6]$/.test(event.key)) $('#A' + event.key).click()
 })
 
 function turnDial(id, steps) {
   if (id === 'effort') {
     if (!deck.current) return
-    deck.adjustEffort(steps)
-    historyIndex = 0
-    render()
-    flash('Effort', deck.current.effort)
+    send('effort', { id: deck.current.id, steps })
   } else {
+    if (!deck.history.length) return
     historyIndex = clamp(historyIndex - steps, deck.history.length - 1)
     render()
-    const { session, message } = deck.history[historyIndex]
-    flash(session?.slot ?? 'Log', message.slice(0, 23))
+    const { slot, message } = deck.history[historyIndex]
+    flash(slot ?? 'Log', message.slice(0, 23))
   }
 }
 
@@ -403,14 +399,25 @@ for (const id of ['effort', 'scroll']) {
 
 for (const id of ['volume', 'brightness']) {
   const fader = $('#' + id)
-  const label = () => fader.querySelector('input').getAttribute('aria-label') + ' · ' + deck[id] + '%'
+  const label = () => fader.querySelector('input').getAttribute('aria-label') + ' · ' + faders[id] + '%'
   bindHint(fader, label)
   fader.oninput = event => {
-    deck[id] = event.target.valueAsNumber
+    faders[id] = event.target.valueAsNumber
     renderFader(id)
     hint(fader, label())
-    flash(event.target.getAttribute('aria-label'), deck[id] + '%')
+    flash(event.target.getAttribute('aria-label'), faders[id] + '%')
   }
 }
 
 render()
+
+const stream = new EventSource('/api/events')
+stream.onmessage = event => {
+  online = true
+  receive(JSON.parse(event.data))
+}
+stream.onerror = () => {
+  online = false
+  recording = false
+  render()
+}

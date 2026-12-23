@@ -1,35 +1,34 @@
-export const states = {
-  running: 'Running',
-  waiting: 'Waiting for approval',
-  completed: 'Completed',
-  failed: 'Failed',
-}
-
-export const efforts = ['Low', 'Medium', 'High']
-export const profiles = ['All', 'Claude Code', 'Codex']
-export const slots = ['A1', 'A2', 'A3', 'A4', 'A5', 'A6']
-
-export function clamp(value, max) {
-  return Math.max(0, Math.min(value, max))
-}
+import { randomUUID } from 'node:crypto'
+import { clamp, efforts, profiles, slots, states } from './public/controls.js'
 
 export class Deck {
   sessions = new Map()
   waiting = []
   selected = null
-  connected = true
   profile = 'All'
-  volume = 65
-  brightness = 50
   history = []
   demoStep = 0
 
-  constructor() {
+  constructor({ demo = true } = {}) {
+    if (!demo) return
     this.add('Codex', 'web-client', 'A2')
     this.add('Claude Code', 'design-system', 'A3')
     this.setState('A3', 'completed')
     this.add('Claude Code', 'api-service', 'A1')
     this.setState('A1', 'waiting')
+  }
+
+  snapshot() {
+    return {
+      sessions: [...this.sessions.values()],
+      selected: this.selected,
+      waiting: this.waiting,
+      focusQueue: this.focusQueue,
+      profile: this.profile,
+      history: this.history.map(({ time, message, session }) => ({
+        time: time.getTime(), message, id: session?.id, slot: session?.slot, provider: session?.provider,
+      })),
+    }
   }
 
   get current() {
@@ -47,7 +46,7 @@ export class Deck {
 
   add(provider, project, slot = this.freeSlot) {
     if (!slots.includes(slot) || this.sessions.has(slot)) return
-    const session = { slot, provider, project, state: 'running', effort: 'Medium' }
+    const session = { id: randomUUID(), slot, provider, project, state: 'running', effort: 'Medium' }
     this.sessions.set(slot, session)
     this.selected = slot
     this.log('Session started')

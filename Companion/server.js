@@ -1,28 +1,87 @@
 import { readFile } from 'node:fs/promises'
 import { createServer } from 'node:http'
+import { pathToFileURL } from 'node:url'
+import { Companion } from './companion.js'
 
 const files = new Map([
   ['/', 'text/html'],
   ['/app.js', 'text/javascript'],
-  ['/deck.js', 'text/javascript'],
+  ['/controls.js', 'text/javascript'],
   ['/style.css', 'text/css'],
   ['/agent-deck.png', 'image/png'],
 ])
 
-const server = createServer(async (req, res) => {
-  const path = req.url.split('?')[0]
-  if (!files.has(path)) return res.writeHead(404).end()
-  try {
-    const file = path === '/' ? '/index.html' : path
-    const data = await readFile(new URL('./public' + file, import.meta.url))
-    res.writeHead(200, { 'Content-Type': files.get(path), 'Cache-Control': 'no-cache' })
-    res.end(data)
-  } catch (error) {
-    console.error(error)
-    res.writeHead(500).end()
+async function readMessage(req, res) {
+  if (req.headers['content-type']?.split(';')[0] !== 'application/json') {
+    res.writeHead(415).end()
+    return
   }
-})
+  let body = ''
+  req.setEncoding('utf8')
+  for await (const chunk of req) {
+    body += chunk
+    if (body.length > 4096) {
+      res.writeHead(413).end()
+      return
+    }
+  }
+  try {
+    const data = JSON.parse(body)
+    if (data && typeof data === 'object' && !Array.isArray(data)) return data
+  } catch {
+    // Don't log request contents.
+  }
+  res.writeHead(400).end()
+}
 
-server.listen(Number(process.env.PORT ?? 4173), '127.0.0.1', () => {
-  console.log(`Agent Deck is running at http://127.0.0.1:${server.address().port}`)
-})
+function stream(res, companion) {
+  res.writeHead(200, {
+    'Content-Type': 'text/event-stream',
+    'Cache-Control': 'no-store',
+  })
+  const unsubscribe = companion.subscribe(snapshot => {
+    res.write('data: ' + JSON.stringify(snapshot) + '\n\n')
+  })
+  const keepAlive = setInterval(() => res.write(': connected\n\n'), 15000)
+  res.on('close', () => {
+    clearInterval(keepAlive)
+    unsubscribe()
+  })
+}
+
+export function createCompanionServer() {
+  const simulator = new Companion()
+  const server = createServer(async (req, res) => {
+    const { host, origin } = req.headers
+    const port = req.socket.localPort
+    if (![ `127.0.0.1:${port}`, `localhost:${port}` ].includes(host) ||
+        (origin && origin !== 'http://' + host)) return res.writeHead(403).end()
+    const path = req.url.split('?')[0]
+    try {
+      if (req.method === 'GET' && path === '/api/events') return stream(res, simulator)
+      if (req.method === 'POST' && path === '/api/actions') {
+        const data = await readMessage(req, res)
+        if (data) res.writeHead(simulator.handle(data) ? 204 : 409).end()
+        return
+      }
+      if (req.method !== 'GET' || !files.has(path)) return res.writeHead(404).end()
+      const file = path === '/' ? '/index.html' : path
+      const data = await readFile(new URL('./public' + file, import.meta.url))
+      res.writeHead(200, { 'Content-Type': files.get(path), 'Cache-Control': 'no-cache' })
+      res.end(data)
+    } catch (error) {
+      if (req.aborted) return
+      console.error(error.message)
+      res.writeHead(500).end()
+    }
+  })
+  server.on('close', () => simulator.pause())
+  return server
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const server = createCompanionServer()
+  server.listen(Number(process.env.PORT ?? 4173), '127.0.0.1', () => {
+    console.log(`Agent Deck is running at http://127.0.0.1:${server.address().port}`)
+  })
+}

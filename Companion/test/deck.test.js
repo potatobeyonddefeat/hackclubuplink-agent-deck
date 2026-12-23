@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { Deck, slots, states } from '../public/deck.js'
+import { Deck } from '../deck.js'
+import { slots, states } from '../public/controls.js'
 
 test('focus cycles through waiting sessions without resolving them', () => {
   const deck = new Deck()
