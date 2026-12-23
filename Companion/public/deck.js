@@ -78,12 +78,20 @@ export class Deck {
   }
 
   focusWaiting() {
-    const queue = this.waiting.filter(id =>
-      this.profile === 'All' || this.sessions.get(id).provider === this.profile
-    )
-    if (!queue.length) return this.log('No sessions waiting in this profile', null)
+    const queue = this.focusQueue
+    if (!queue.length) {
+      this.log('No sessions waiting in this profile', null)
+      return false
+    }
     const next = (queue.indexOf(this.selected) + 1) % queue.length
     this.select(queue[next])
+    return true
+  }
+
+  get focusQueue() {
+    return this.waiting.filter(id =>
+      this.profile === 'All' || this.sessions.get(id).provider === this.profile
+    )
   }
 
   cycleProfile() {
@@ -100,6 +108,7 @@ export class Deck {
   adjustEffort(steps) {
     if (!this.current) return
     const index = clamp(efforts.indexOf(this.current.effort) + steps, efforts.length - 1)
+    if (efforts[index] === this.current.effort) return
     this.current.effort = efforts[index]
     this.log(`Effort · ${this.current.effort}`)
   }

@@ -29,7 +29,12 @@ function showScreen() {
   const status = element('span', shortState(current.state))
   status.dataset.state = current.state
   const other = [...deck.sessions.values()].find(s => s.provider !== current.provider)
-  const secondary = other ? shortName(other) + '  ' + shortState(other.state) : current.slot
+  let secondary = other ? shortName(other) + '  ' + shortState(other.state) : current.slot
+  if (deck.profile !== 'All') {
+    secondary = deck.profile.split(' ')[0] + ' · ' + deck.focusQueue.length + ' waiting'
+  } else if (deck.waiting.length > 1) {
+    secondary = deck.waiting.length + ' waiting'
+  }
   screen.replaceChildren(element('b', shortName(current)), status, element('small', secondary))
 }
 
@@ -60,12 +65,12 @@ function renderSessions() {
       const identity = element('span', '', 'identity')
       identity.append(element('b', session.provider), element('small', session.project))
       row.append(element('span', slot, 'slot'), identity, element('span', '', 'badge'))
-      row.onclick = () => selectSession(slot)
+      row.onclick = () => deck.selected === slot ? openLog(session) : selectSession(slot)
       const next = [...list.children].find(node => node.id > row.id)
       list.insertBefore(row, next ?? null)
     }
     row.setAttribute('aria-pressed', deck.selected === slot)
-    row.title = session.project + ' · ' + states[session.state]
+    row.title = deck.selected === slot ? 'Review ' + session.project : session.project + ' · ' + states[session.state]
     row.dataset.state = session.state
     row.lastChild.textContent = shortState(session.state)
   }
@@ -98,12 +103,8 @@ function render() {
   }
   $('#effort').style.setProperty('--angle', ((efforts.indexOf(deck.current?.effort ?? 'Medium') - 1) * 70) + 'deg')
   $('#scroll').style.setProperty('--angle', -historyIndex * 25 + 'deg')
-  for (const id of ['volume', 'brightness']) {
-    const control = $('#' + id)
-    control.querySelector('input').value = deck[id]
-    control.style.setProperty('--level', (100 - deck[id]) + '%')
-    $('#' + id + '-value').value = deck[id] + '%'
-  }
+  renderFader('volume')
+  renderFader('brightness')
   showActivity()
   if ($('#log').open) renderLog()
 }
@@ -115,10 +116,26 @@ function showActivity() {
   $('#latest').textContent = prefix + entry.message
 }
 
+function renderFader(id) {
+  const control = $('#' + id)
+  control.querySelector('input').value = deck[id]
+  control.style.setProperty('--level', (100 - deck[id]) + '%')
+  $('#' + id + '-value').value = deck[id] + '%'
+}
+
 function selectSession(slot) {
   deck.select(slot)
+  showSelection()
+}
+
+function showSelection() {
   historyIndex = 0
   render()
+  const session = deck.current
+  if (deck.connected && !recording) {
+    $('.display small').textContent = session.slot + ' · ' + session.project
+    screenTimer = setTimeout(showScreen, 1800)
+  }
 }
 
 function renderLog() {
@@ -156,9 +173,7 @@ $('#create').onsubmit = event => {
   const data = new FormData(event.target)
   deck.add(data.get('provider'), data.get('project').trim(), targetSlot)
   $('#editor').close()
-  historyIndex = 0
-  render()
-  $('#row-' + targetSlot).scrollIntoView({ block: 'nearest' })
+  showSelection()
 }
 
 $('#remove').onclick = () => {
@@ -233,11 +248,10 @@ const commands = [
     render()
   }],
   ['focus', 'Focus waiting', () => {
-    deck.focusWaiting()
+    if (deck.focusWaiting()) return showSelection()
     historyIndex = 0
     render()
-    if (deck.history[0].session) $('#row-' + deck.selected).scrollIntoView({ block: 'nearest' })
-    else flash('None waiting', deck.profile)
+    flash('None waiting', deck.profile)
   }],
   ['review', 'Review session', () => openLog(deck.current)],
   ['profile', 'Focus filter', () => {
@@ -262,7 +276,9 @@ function hint(control, label) {
   const parent = $('.device').getBoundingClientRect()
   tip.textContent = label
   tip.hidden = false
-  tip.style.left = clamp(box.left - parent.left + box.width / 2 - tip.offsetWidth / 2, parent.width - tip.offsetWidth) + tip.offsetWidth / 2 + 'px'
+  const center = box.left - parent.left + box.width / 2
+  const half = tip.offsetWidth / 2
+  tip.style.left = clamp(center - half, parent.width - tip.offsetWidth) + half + 'px'
   tip.style.top = box.top - parent.top + 'px'
 }
 
@@ -352,7 +368,7 @@ function turnDial(id, steps) {
 
 for (const id of ['effort', 'scroll']) {
   const dial = $('#' + id)
-  bindHint(dial, () => id === 'effort' ? 'Effort · ' + (deck.current?.effort ?? '—') : 'Scroll activity')
+  bindHint(dial, () => id === 'effort' ? 'Adjust effort' : 'Scroll activity')
   let origin
   let moved = false
   dial.onpointerdown = event => {
@@ -391,7 +407,7 @@ for (const id of ['volume', 'brightness']) {
   bindHint(fader, label)
   fader.oninput = event => {
     deck[id] = event.target.valueAsNumber
-    render()
+    renderFader(id)
     hint(fader, label())
     flash(event.target.getAttribute('aria-label'), deck[id] + '%')
   }

@@ -70,3 +70,26 @@ test('demo covers every state and keeps the selected session in place', () => {
   }
   assert.deepEqual(seen, new Set(Object.keys(states)))
 })
+
+test('focus reports an empty filter even when another provider needs input', () => {
+  const deck = new Deck()
+  deck.cycleProfile()
+  deck.cycleProfile()
+  assert.equal(deck.focusQueue.length, 0)
+  assert.equal(deck.focusWaiting(), false)
+  assert.equal(deck.selected, 'A1')
+  deck.cycleProfile()
+  assert.equal(deck.focusWaiting(), true)
+})
+
+test('effort changes stay with the selected session and stop at either end', () => {
+  const deck = new Deck()
+  deck.adjustEffort(10)
+  assert.equal(deck.current.effort, 'High')
+  deck.select('A2')
+  assert.equal(deck.current.effort, 'Medium')
+  deck.adjustEffort(-10)
+  assert.equal(deck.current.effort, 'Low')
+  deck.select('A1')
+  assert.equal(deck.current.effort, 'High')
+})
