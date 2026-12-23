@@ -1,8 +1,15 @@
 import { clamp, efforts, slots, states } from './controls.js'
 
 const $ = selector => document.querySelector(selector)
+const live = new URLSearchParams(location.search).get('mode') !== 'simulator'
+const mode = live ? 'live' : 'simulator'
+document.title = 'Agent Deck · ' + (live ? 'Live' : 'Simulator')
+$('#' + mode + '-mode').setAttribute('aria-current', 'page')
+$('#new').hidden = $('.simulation').hidden = $('#sim-guide').hidden = live
+$('#recent').hidden = $('#live-guide').hidden = !live
 const clock = new Intl.DateTimeFormat('en-GB', { timeStyle: 'medium' })
 const shortState = state => state === 'waiting' ? 'Waiting' : states[state]
+const stateLabel = state => live && state === 'waiting' ? 'Waiting for input' : states[state]
 const shortName = session => session.provider === 'Claude Code' ? 'Claude' : 'Codex'
 
 const faders = { volume: 65, brightness: 50 }
@@ -29,7 +36,7 @@ function connected() {
 async function send(action, fields = {}) {
   if (!online) return
   try {
-    const response = await fetch('/api/actions', {
+    const response = await fetch('/api/' + mode + '/actions', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ action, ...fields }),
@@ -49,13 +56,13 @@ function receive(data) {
     freeSlot: slots.find(slot => !sessions.has(slot)),
   }
   historyIndex = 0
-  if (reviewedSession) {
+  if ($('#log').open && reviewedSession) {
     reviewedSession = data.sessions.find(s => s.id === reviewedSession.id)
     if (!reviewedSession) $('#log').close()
   }
   render()
   if (!connected() || recording) return
-  if (previous && deck.current && previous !== deck.current.id) {
+  if (!live && previous && deck.current && previous !== deck.current.id) {
     $('.display small').textContent = deck.selected + ' · ' + deck.current.project
     screenTimer = setTimeout(showScreen, 1800)
   }
@@ -74,7 +81,9 @@ function showScreen() {
   status.dataset.state = current.state
   const other = [...deck.sessions.values()].find(s => s.provider !== current.provider)
   let secondary = other ? shortName(other) + '  ' + shortState(other.state) : current.slot
-  if (deck.profile !== 'All') {
+  if (live) {
+    secondary = current.slot + ' · ' + current.project
+  } else if (deck.profile !== 'All') {
     secondary = deck.profile.split(' ')[0] + ' · ' + deck.focusQueue.length + ' waiting'
   } else if (deck.waiting.length > 1) {
     secondary = deck.waiting.length + ' waiting'
@@ -117,12 +126,28 @@ function renderSessions() {
       list.insertBefore(row, next ?? null)
     }
     row.setAttribute('aria-pressed', deck.selected === slot)
-    row.title = deck.selected === slot ? 'Review ' + session.project : session.project + ' · ' + states[session.state]
+    row.title = deck.selected === slot ? 'Review ' + session.project : session.project + ' · ' + stateLabel(session.state)
     row.dataset.state = session.state
     row.lastChild.textContent = shortState(session.state)
   }
-  if (!deck.current) list.replaceChildren(element('p', 'Press + or an empty key to add a session.'))
-  else list.querySelector('p')?.remove()
+  if (deck.current) {
+    list.querySelector('p')?.remove()
+  } else {
+    const hint = element('p', 'Connecting to the companion…')
+    if (online && live) {
+      hint.replaceChildren('To start a local Claude Code session, run ',
+        element('code', 'npm run claude:local'), ' in ', element('code', 'Companion/'), '.')
+    } else if (online) {
+      hint.textContent = 'Press + or an empty key to add a session.'
+    }
+    list.replaceChildren(hint)
+  }
+  if (live) {
+    const items = deck.history.slice(0, 5).map(event => activityRow(event))
+    if (!items.length) items.push(element('li', 'No events yet'))
+    $('#recent ol').replaceChildren(...items)
+    return
+  }
   for (const button of $('#states').children) {
     button.disabled = !deck.current
     button.setAttribute('aria-pressed', button.dataset.state === deck.current?.state)
@@ -138,7 +163,8 @@ function render() {
   $('#connection span').textContent = !online ? 'Reconnecting…' : pluggedIn ? 'Connected' : 'Disconnected'
   $('#toggle-connection span').textContent = connected() ? 'Disconnect deck' : 'Reconnect deck'
   for (const control of document.querySelectorAll('.surface button, .surface input')) {
-    control.disabled = !connected()
+    const simulatorOnly = ['mic', 'stop', 'profile', 'new-session', 'effort'].includes(control.id)
+    control.disabled = !connected() || (live && simulatorOnly)
   }
   for (const slot of slots) {
     const button = $('#' + slot)
@@ -146,7 +172,8 @@ function render() {
     if (session) button.dataset.state = session.state
     else delete button.dataset.state
     button.setAttribute('aria-pressed', !!session && deck.selected === slot)
-    const label = session ? session.project + ' · ' + states[session.state] : 'New session'
+    const label = session ? session.project + ' · ' + stateLabel(session.state) : (live ? 'Empty' : 'New session')
+    button.disabled = !connected() || (live && !session)
     button.setAttribute('aria-label', slot + ' · ' + label)
   }
   $('#effort').style.setProperty('--angle', ((efforts.indexOf(deck.current?.effort ?? 'Medium') - 1) * 70) + 'deg')
@@ -180,18 +207,25 @@ function selectSession(slot) {
   send('select', { slot, id: deck.sessions.get(slot).id })
 }
 
+function activityRow(event, hideSlot = false) {
+  const row = element('li', '')
+  const prefix = !hideSlot && event.slot ? event.slot + ' · ' : ''
+  row.append(element('time', clock.format(event.time)), element('span', prefix + event.message))
+  return row
+}
+
 function renderLog() {
   const session = reviewedSession
   $('#log-title').textContent = session ? session.slot + ' · ' + session.provider : 'Activity'
   $('#details').hidden = !session
-  if (session) $('#details').textContent = [session.project, states[session.state], session.effort + ' effort'].join(' · ')
-  $('#remove').hidden = !session
-  const items = deck.history.filter(event => !session || event.id === session.id).map(event => {
-    const row = element('li', '')
-    const prefix = !session && event.slot ? event.slot + ' · ' : ''
-    row.append(element('time', clock.format(event.time)), element('span', prefix + event.message))
-    return row
-  })
+  if (session) {
+    const details = [session.project, stateLabel(session.state)]
+    if (!live) details.push(session.effort + ' effort')
+    $('#details').textContent = details.join(' · ')
+  }
+  $('#remove').hidden = live || !session
+  const items = deck.history.filter(event => !session || event.id === session.id)
+    .map(event => activityRow(event, !!session))
   $('#log ol').replaceChildren(...items)
 }
 
@@ -244,6 +278,7 @@ $('#help').onclick = () => $('#guide').showModal()
 $('#new').onclick = () => newSession()
 
 for (const state of Object.keys(states)) {
+  if (state === 'idle') continue
   const button = element('button', '', 'outline')
   button.dataset.state = state
   button.title = states[state]
@@ -411,7 +446,7 @@ for (const id of ['volume', 'brightness']) {
 
 render()
 
-const stream = new EventSource('/api/events')
+const stream = new EventSource('/api/' + mode + '/events')
 stream.onmessage = event => {
   online = true
   receive(JSON.parse(event.data))
@@ -419,5 +454,7 @@ stream.onmessage = event => {
 stream.onerror = () => {
   online = false
   recording = false
+  $('#log').close()
+  $('#editor').close()
   render()
 }

@@ -1,0 +1,42 @@
+import { spawnSync } from 'node:child_process'
+import { fileURLToPath } from 'node:url'
+
+const args = process.argv.slice(2)
+if (args[0] === '--ollama') {
+  const model = args[1]
+  if (!model || model.startsWith('-')) {
+    console.error('Supply a local model name after --ollama')
+    process.exit(1)
+  }
+  args.splice(0, 2, '--model', model)
+  Object.assign(process.env, {
+    ANTHROPIC_BASE_URL: 'http://127.0.0.1:11434',
+    ANTHROPIC_AUTH_TOKEN: 'ollama',
+    ANTHROPIC_API_KEY: '',
+    ANTHROPIC_DEFAULT_HAIKU_MODEL: model,
+    CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: '1',
+  })
+}
+
+const quote = value => "'" + value.replaceAll("'", "'\\''") + "'"
+const script = fileURLToPath(new URL('./hook.js', import.meta.url))
+const command = quote(process.execPath) + ' ' + quote(script)
+const hooks = {}
+for (const name of [
+  'SessionStart', 'UserPromptSubmit', 'PermissionRequest', 'PreToolUse',
+  'PostToolUse', 'PostToolUseFailure', 'Notification', 'Stop', 'StopFailure',
+  'Interrupt', 'SessionEnd',
+]) {
+  const rule = { hooks: [{ type: 'command', command, timeout: 2 }] }
+  if (name === 'PreToolUse') rule.matcher = 'AskUserQuestion|ExitPlanMode'
+  if (name === 'Notification') rule.matcher = 'permission_prompt|elicitation_dialog|elicitation_response'
+  hooks[name] = [rule]
+}
+
+// --settings applies to this process only. Leave the user's settings files alone.
+const result = spawnSync('claude', ['--settings', JSON.stringify({ hooks }), ...args], {
+  stdio: 'inherit',
+  env: { ...process.env, AGENT_DECK_PORT: process.env.PORT ?? '4173' },
+})
+if (result.error) console.error(result.error.message)
+process.exitCode = result.status ?? 1

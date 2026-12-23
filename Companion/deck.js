@@ -10,6 +10,7 @@ export class Deck {
   demoStep = 0
 
   constructor({ demo = true } = {}) {
+    this.demo = demo
     if (!demo) return
     this.add('Codex', 'web-client', 'A2')
     this.add('Claude Code', 'design-system', 'A3')
@@ -46,10 +47,11 @@ export class Deck {
 
   add(provider, project, slot = this.freeSlot) {
     if (!slots.includes(slot) || this.sessions.has(slot)) return
-    const session = { id: randomUUID(), slot, provider, project, state: 'running', effort: 'Medium' }
+    const session = { id: randomUUID(), slot, provider, project, state: this.demo ? 'running' : 'idle' }
+    if (this.demo) session.effort = 'Medium'
     this.sessions.set(slot, session)
-    this.selected = slot
-    this.log('Session started')
+    if (this.demo || !this.selected) this.selected = slot
+    this.log('Session started', session)
   }
 
   remove(slot) {
@@ -73,7 +75,7 @@ export class Deck {
     this.waiting = this.waiting.filter(id => id !== slot)
     if (state === 'waiting') this.waiting.push(slot)
     session.state = state
-    this.log(states[state], session)
+    this.log(state === 'waiting' && !this.demo ? 'Waiting for input' : states[state], session)
   }
 
   focusWaiting() {

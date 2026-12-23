@@ -51,6 +51,7 @@ function stream(res, companion) {
 
 export function createCompanionServer() {
   const simulator = new Companion()
+  const live = new Companion({ live: true })
   const server = createServer(async (req, res) => {
     const { host, origin } = req.headers
     const port = req.socket.localPort
@@ -58,10 +59,18 @@ export function createCompanionServer() {
         (origin && origin !== 'http://' + host)) return res.writeHead(403).end()
     const path = req.url.split('?')[0]
     try {
-      if (req.method === 'GET' && path === '/api/events') return stream(res, simulator)
-      if (req.method === 'POST' && path === '/api/actions') {
+      if (req.method === 'POST' && path === '/api/claude') {
+        if (origin || req.headers['x-agent-deck'] !== 'claude') return res.writeHead(403).end()
+        const event = await readMessage(req, res)
+        if (event) res.writeHead(live.hook(event) ? 204 : 400).end()
+        return
+      }
+      const [, mode, endpoint] = path.match(/^\/api\/(live|simulator)\/(events|actions)$/) ?? []
+      const companion = mode === 'live' ? live : simulator
+      if (req.method === 'GET' && endpoint === 'events') return stream(res, companion)
+      if (req.method === 'POST' && endpoint === 'actions') {
         const data = await readMessage(req, res)
-        if (data) res.writeHead(simulator.handle(data) ? 204 : 409).end()
+        if (data) res.writeHead(companion.handle(data) ? 204 : 409).end()
         return
       }
       if (req.method !== 'GET' || !files.has(path)) return res.writeHead(404).end()

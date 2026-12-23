@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "start": "node server.js",
+    "claude:local": "node claude.js --ollama qwen3.5:9b",
     "test": "node --test"
   },
   "engines": { "node": ">=20" }

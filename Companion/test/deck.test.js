@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Deck } from '../deck.js'
-import { slots, states } from '../public/controls.js'
+import { slots } from '../public/controls.js'
 
 test('focus cycles through waiting sessions without resolving them', () => {
   const deck = new Deck()
@@ -69,7 +69,7 @@ test('demo covers every state and keeps the selected session in place', () => {
     seen.add(deck.current.state)
     assert.equal(deck.selected, 'A3')
   }
-  assert.deepEqual(seen, new Set(Object.keys(states)))
+  assert.deepEqual(seen, new Set(['running', 'waiting', 'completed', 'failed']))
 })
 
 test('focus reports an empty filter even when another provider needs input', () => {

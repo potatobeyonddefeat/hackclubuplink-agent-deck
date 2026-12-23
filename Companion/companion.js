@@ -1,8 +1,19 @@
 import { Deck } from './deck.js'
+import { ClaudeSessions } from './claude-sessions.js'
 import { profiles, slots, states } from './public/controls.js'
 
 export class Companion {
-  deck = new Deck()
+  constructor({ live = false } = {}) {
+    this.deck = new Deck({ demo: !live })
+    if (live) this.claude = new ClaudeSessions(this.deck)
+  }
+
+  hook(event) {
+    if (!this.claude?.accept(event)) return false
+    this.publish()
+    return true
+  }
+
   listeners = new Set()
   timer = null
 
@@ -28,6 +39,7 @@ export class Companion {
 
   // A slot can be reassigned while another tab still has its old controls open.
   handle({ action, id, slot, provider, project, state, steps }) {
+    if (this.claude && !['select', 'focus'].includes(action)) return false
     const deck = this.deck
     const session = deck.sessions.get(slot)
     if (action === 'select' || action === 'remove') {
@@ -58,7 +70,7 @@ export class Companion {
         if (!deck.current) this.pause()
         break
       case 'setState':
-        if (typeof state !== 'string' || !Object.hasOwn(states, state)) return false
+        if (state === 'idle' || typeof state !== 'string' || !Object.hasOwn(states, state)) return false
         this.pause()
         deck.setState(deck.selected, state)
         break

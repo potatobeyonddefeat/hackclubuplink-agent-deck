@@ -53,7 +53,10 @@
         </g>
       </svg>
       <h1>Agent Deck</h1>
-      <span>Simulator</span>
+      <div class="modes">
+        <a href="/" id="live-mode">Live</a>
+        <a href="/?mode=simulator" id="simulator-mode">Simulator</a>
+      </div>
     </div>
     <nav>
       <button id="connection" popovertarget="connection-menu">
@@ -87,12 +90,16 @@
         <div id="hint" role="tooltip" hidden></div>
       </section>
 
-      <section class="panel" aria-label="Simulation controls">
+      <section class="panel" aria-label="Session controls">
         <div class="sessions-heading">
           <h2>Sessions</h2><span id="count"></span>
           <button class="outline square" id="new" title="New session" aria-label="New session"><svg><use href="#plus"/></svg></button>
         </div>
         <div id="sessions"></div>
+        <div id="recent" hidden>
+          <h3>Recent activity</h3>
+          <ol></ol>
+        </div>
         <div class="simulation">
           <h3>Simulate state</h3>
           <div id="states"></div>
@@ -118,10 +125,16 @@
 
   <dialog id="guide" aria-labelledby="guide-title">
     <form method="dialog"><h2 id="guide-title">Deck controls</h2><button class="square" aria-label="Close"><svg><use href="#close"/></svg></button></form>
+    <div id="live-guide" hidden>
+      <p>Start Claude Code from a project folder with the launcher in <code>Companion/claude.js</code>. Each connected session gets a key. Press 1–6 to select one or use the circular arrows to cycle through waiting sessions.</p>
+      <p>The star key opens session history. Turn the black dial to browse activity. The faders are simulated. Answer questions and permissions in the terminal.</p>
+    </div>
+    <div id="sim-guide">
     <p>Click a frosted key or press 1–6 to select a session. An empty key starts a new one.</p>
     <div class="guide-keys"></div>
     <p>Drag a dial up or down, or use the scroll wheel. Click the silver dial to cycle effort and the black dial to return to the latest activity.</p>
     <p>Slide the faders to adjust volume and brightness. All sessions, inputs and device settings are simulated locally.</p>
+    </div>
   </dialog>
   <dialog id="editor" aria-labelledby="editor-title">
     <form method="dialog"><h2 id="editor-title">New session</h2><button class="square" aria-label="Close"><svg><use href="#close"/></svg></button></form>

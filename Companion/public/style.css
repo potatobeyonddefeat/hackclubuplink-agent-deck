@@ -55,14 +55,9 @@ header, footer, .brand, nav, .readouts, .readouts span { display: flex; align-it
 header, footer { padding-inline: var(--gutter); justify-content: space-between }
 header { height: 78px; border-bottom: 1px solid var(--rule) }
 .brand { gap: 12px; color: #141518 }
-.brand span {
-  font-size: 16px;
-  color: var(--muted);
-  border-left: 1px solid #d5d6da;
-  padding-left: 18px;
-  margin-left: 6px;
-  letter-spacing: -.01em;
-}
+.modes { display: flex; padding: 3px; margin-left: 12px; background: #f0f1f3; border-radius: 10px }
+.modes a { padding: 7px 14px; color: #656972; font-size: 14px; font-weight: 500; text-decoration: none; border-radius: 8px }
+.modes a[aria-current] { color: var(--ink); background: white; box-shadow: 0 1px 3px #1c1d2124 }
 nav { gap: 22px; font-size: 14px }
 #help { height: 38px; padding: 0 14px }
 #help svg { width: 20px; height: 20px }
@@ -142,6 +137,13 @@ main {
 .identity b { font-size: 15px; font-weight: 600; letter-spacing: -.014em }
 .identity small { font-size: 13px; font-weight: 400; color: var(--muted) }
 .identity > *, #latest { text-overflow: ellipsis; overflow: hidden; white-space: nowrap }
+[data-state="idle"] { --color: #8992a3; --text: #4f596b; --tint: #e7eaf0; --glow: 210 222 244 }
+.panel[inert] { opacity: .5 }
+#sessions code { color: #25272c; font: 600 12px var(--mono); white-space: nowrap }
+#recent h3 { margin: 24px 0 14px }
+#recent ol { margin: 0; min-height: 209px }
+#recent li:last-child { padding-bottom: 0 }
+#sessions p { margin: 0; padding: 18px; border-radius: 12px; background: #f5f6f7 }
 [data-state="running"] { --color: #307cf4; --text: #2363cc; --tint: #eaf2ff; --glow: 90 170 255 }
 [data-state="waiting"] { --color: #ec9912; --text: #a76504; --tint: #fff3da; --glow: 255 185 70 }
 [data-state="completed"] { --color: #14ac73; --text: #117952; --tint: #e4f8ef; --glow: 78 238 165 }
@@ -464,7 +466,10 @@ li { display: flex; gap: 12px; padding: 12px 0; font-size: 14px; border-top: 1px
 @media (max-width: 640px) {
   header { height: 62px; padding: 0 5vw }
   .brand svg { width: 24px }
-  .brand span, #help span, #activity-log strong, #activity-log time { display: none }
+  .modes { margin-left: 0 }
+  .modes a { font-size: 12px; padding: 6px 9px }
+  nav { gap: 8px }
+  #help span, #activity-log strong, #activity-log time { display: none }
   h1 { font-size: 18px }
   #help { padding: 0; width: 34px; height: 34px }
   #connection { font-size: 12px; gap: 6px }
@@ -498,4 +503,14 @@ li { display: flex; gap: 12px; padding: 12px 0; font-size: 14px; border-top: 1px
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important }
+}
+
+@media (max-width: 485px) {
+  #connection span { display: none }
+  header { padding-inline: 3vw }
+  .brand { gap: 6px }
+  .modes a { padding-inline: 6px }
+}
+@media (max-width: 355px) {
+  .brand svg { display: none }
 }
