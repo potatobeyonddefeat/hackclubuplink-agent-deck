@@ -1,6 +1,7 @@
 import { spawn } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
-import { notifications, postEvent } from './claude-events.js'
+import { claudeRelay } from './claude-relay.js'
+import { notifications } from './claude-events.js'
 import { watchDialogs } from './claude-dialogs.js'
 
 const args = process.argv.slice(2)
@@ -38,13 +39,23 @@ for (const name of [
 // --settings applies to this process only. Leave the user's settings files alone.
 const port = process.env.PORT ?? '4173'
 const cliArgs = ['--settings', JSON.stringify({ hooks }), ...args]
-const env = { ...process.env, AGENT_DECK_PORT: port }
+const relay = await claudeRelay(port)
+const env = { ...process.env, AGENT_DECK_SOCKET: relay.socket }
+let child
 if (process.stdin.isTTY && process.stdout.isTTY && !args.includes('-p') && !args.includes('--print')) {
   const { launchTerminal } = await import('./terminal.js')
-  const { child, menuVisible } = launchTerminal(cliArgs, env)
-  watchDialogs(child, event => postEvent(event, port), { menuVisible })
+  const terminal = launchTerminal(cliArgs, env)
+  child = terminal.child
+  watchDialogs(child, relay.accept, { menuVisible: terminal.menuVisible })
 } else {
-  const child = spawn('claude', cliArgs, { stdio: 'inherit', env })
+  child = spawn('claude', cliArgs, { stdio: 'inherit', env })
   child.on('error', error => console.error(error.message))
   child.on('close', code => { process.exitCode = code ?? 1 })
 }
+
+function terminate() {
+  child.kill('SIGTERM')
+}
+process.once('SIGTERM', terminate)
+process.once('SIGHUP', terminate)
+child.once('close', () => relay.close())

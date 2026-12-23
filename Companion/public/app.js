@@ -9,7 +9,11 @@ $('#new').hidden = $('.simulation').hidden = $('#sim-guide').hidden = live
 $('#recent').hidden = $('#live-guide').hidden = !live
 const clock = new Intl.DateTimeFormat('en-GB', { timeStyle: 'medium' })
 const shortState = state => state === 'waiting' ? 'Waiting' : states[state]
-const stateLabel = state => live && state === 'waiting' ? 'Waiting for input' : states[state]
+function stateLabel(state) {
+  if (state === 'menu') return 'Possible input menu'
+  if (state === 'stale') return 'Stale · connection lost'
+  return live && state === 'waiting' ? 'Waiting for input' : states[state]
+}
 const shortName = session => session.provider === 'Claude Code' ? 'Claude' : 'Codex'
 
 const faders = { volume: 65, brightness: 50 }
@@ -278,7 +282,7 @@ $('#help').onclick = () => $('#guide').showModal()
 $('#new').onclick = () => newSession()
 
 for (const state of Object.keys(states)) {
-  if (state === 'idle') continue
+  if (['idle', 'stale', 'menu'].includes(state)) continue
   const button = element('button', '', 'outline')
   button.dataset.state = state
   button.title = states[state]
@@ -453,6 +457,11 @@ stream.onmessage = event => {
 }
 stream.onerror = () => {
   online = false
+  if (live) {
+    for (const session of deck.sessions.values()) session.state = 'stale'
+    deck.waiting = []
+    deck.focusQueue = []
+  }
   recording = false
   $('#log').close()
   $('#editor').close()

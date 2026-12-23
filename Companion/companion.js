@@ -1,17 +1,35 @@
 import { Deck } from './deck.js'
+import { LiveSessions } from './live-sessions.js'
 import { ClaudeSessions } from './claude-sessions.js'
-import { profiles, slots, states } from './public/controls.js'
+import { profiles, slots } from './public/controls.js'
 
 export class Companion {
   constructor({ live = false } = {}) {
     this.deck = new Deck({ demo: !live })
-    if (live) this.claude = new ClaudeSessions(this.deck)
+    if (live) {
+      this.claude = new ClaudeSessions(this.deck)
+      this.launchers = new LiveSessions(this.deck)
+    }
   }
 
   hook(event) {
     if (!this.claude?.accept(event)) return false
     this.publish()
     return true
+  }
+
+  report(event) {
+    const before = this.deck.history[0]
+    if (!this.launchers?.receive(event)) return false
+    if (before !== this.deck.history[0]) this.publish()
+    return true
+  }
+
+  expire() {
+    const before = this.deck.history[0]
+    this.launchers.expire()
+    this.claude.expire()
+    if (before !== this.deck.history[0]) this.publish()
   }
 
   listeners = new Set()
@@ -70,7 +88,7 @@ export class Companion {
         if (!deck.current) this.pause()
         break
       case 'setState':
-        if (state === 'idle' || typeof state !== 'string' || !Object.hasOwn(states, state)) return false
+        if (!['running', 'waiting', 'completed', 'failed'].includes(state)) return false
         this.pause()
         deck.setState(deck.selected, state)
         break

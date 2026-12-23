@@ -59,6 +59,15 @@ export function createCompanionServer() {
         (origin && origin !== 'http://' + host)) return res.writeHead(403).end()
     const path = req.url.split('?')[0]
     try {
+      if (req.method === 'POST' && path === '/api/launcher') {
+        if (origin || req.headers['x-agent-deck'] !== 'launcher') return res.writeHead(403).end()
+        const event = await readMessage(req, res)
+        if (!event) return
+        if (!live.report(event)) return res.writeHead(409).end()
+        const session = live.launchers.active.get(event.launch)
+        if (session) res.setHeader('X-Deck-Slot', session.slot)
+        return res.writeHead(204).end()
+      }
       if (req.method === 'POST' && path === '/api/claude') {
         if (origin || req.headers['x-agent-deck'] !== 'claude') return res.writeHead(403).end()
         const event = await readMessage(req, res)
@@ -84,7 +93,11 @@ export function createCompanionServer() {
       res.writeHead(500).end()
     }
   })
-  server.on('close', () => simulator.pause())
+  const sweep = setInterval(() => live.expire(), 1000).unref()
+  server.on('close', () => {
+    clearInterval(sweep)
+    simulator.pause()
+  })
   return server
 }
 

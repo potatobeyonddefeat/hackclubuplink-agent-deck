@@ -10,6 +10,7 @@ export function watchDialogs(child, send, {
 } = {}) {
   const file = join(directory, 'sessions', child.pid + '.json')
   let waitingId
+  let menuId
   let timer
   let closed = false
 
@@ -17,7 +18,12 @@ export function watchDialogs(child, send, {
     try {
       const { pid, sessionId, status } = JSON.parse(await readFile(file, 'utf8'))
       if (closed || pid !== child.pid || !sessionId) return
-      const waiting = status === 'waiting' || menuVisible()
+      const waiting = status === 'waiting'
+      const menu = menuVisible()
+      if (menu !== (menuId === sessionId)) {
+        const accepted = await send({ session_id: sessionId, hook_event_name: menu ? 'MenuOpen' : 'MenuClose' })
+        if (accepted) menuId = menu ? sessionId : undefined
+      }
       if (waiting && waitingId !== sessionId) {
         const accepted = await send({ session_id: sessionId, hook_event_name: 'DialogOpen' })
         // SessionStart can still be in flight on the first observation.

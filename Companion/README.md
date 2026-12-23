@@ -35,15 +35,25 @@ Keys 1–6 select sessions on the deck. The circular arrows cycle through sessio
 
 Open `/theme` in a session started by the launcher. The key should turn amber and join the waiting queue. Press Escape to return to the previous state. If another request still needs an answer, the key stays amber.
 
-Claude Code can show a choice above the input bar while reporting the session as idle. For interactive launches the wrapper uses a pseudo-terminal and checks the visible menu for a selection arrow, numbered options or navigation hints, and an Enter/Escape footer. This fallback recognizes English prompts like “Teach auto mode about your environment?” and can miss other layouts. Start a new session through the launcher after upgrading. Existing terminals cannot attach to it retroactively.
+Claude Code can show a choice above the input bar while reporting the session as idle. The launcher looks for a selection arrow, numbered options or navigation hints, and an Enter/Escape footer. A match such as “Teach auto mode about your environment?” shows a purple **Menu** hint on an idle key. It stays out of the attention queue. A hook request or a waiting status from Claude Code takes priority. The screen check can miss other languages and layouts.
 
 ## How updates work
 
-The hook reads Claude Code's event on stdin and posts a small JSON message to `/api/claude` on loopback. It sends the session ID, project folder name, event name and relevant tool or notification identifiers. Prompts, answers, tool arguments and transcripts stay out of the companion. The hook returns no decisions.
+The hook reads Claude Code's event on stdin and sends the session ID, project folder name, event name and relevant tool or notification identifiers to its launcher through a private socket. Prompts, answers, tool arguments and transcripts stay out of the companion. The hook returns no decisions.
 
-The launcher checks the child process’s status file in the Claude Code configuration directory four times a second. It also keeps the current terminal screen in memory with scrollback disabled. It forwards input directly to Claude Code. The screen check sends only a session ID and a dialog open or close event. The launcher writes no transcript. Piped and print-mode commands use hooks alone.
+For interactive sessions the launcher checks the child process’s status file four times a second. It keeps the visible terminal screen in memory with scrollback disabled and forwards input directly to Claude Code. Piped and print-mode commands use hooks alone.
 
-The server assigns up to six slots and streams snapshots over `/api/live/events`. Tabs share session state and reconnect after a reload. The server keeps this state and the last 200 activity entries in memory. A force-killed CLI can miss `SessionEnd` and leave a stale key. Restarting the server clears all slots. An open session can register again on its next prompt.
+The launcher posts its current state to `/api/launcher` on every change and every two seconds. Each launch has its own ID and a sequence number so late updates can't undo a newer one. The server assigns up to six keys, keeps the last 200 activity entries in memory and streams snapshots over `/api/live/events`.
+
+## Check recovery
+
+Start the launcher in two project folders and ask the LED question in each. With [both questions open](docs/two-claude-sessions.png), pressing the circular arrows should alternate between A1 and A2 without answering either one.
+
+- Restart the companion. Each launcher reports its current state and reclaims its previous key if it's free. Activity history starts over.
+- Quit Claude Code. The launcher clears the key on process exit even if the CLI missed its final hook.
+- Pause a launcher for more than eight seconds. Its [key turns Stale](docs/stale-session.png) and Focus skips it. The next heartbeat restores it. After a minute of silence the server frees the key.
+
+Start a fresh launcher after upgrading. Older terminals that post directly to `/api/claude` have no heartbeat and will time out.
 
 ## Simulator
 

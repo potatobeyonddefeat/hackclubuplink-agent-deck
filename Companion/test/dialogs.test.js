@@ -48,7 +48,7 @@ test('the launcher reports status changes without forwarding dialog text', async
   assert.deepEqual(events, [
     { session_id: 'test', hook_event_name: 'DialogOpen' },
     { session_id: 'test', hook_event_name: 'DialogClose' },
-    { session_id: 'test', hook_event_name: 'DialogOpen' },
-    { session_id: 'test', hook_event_name: 'DialogClose' },
+    { session_id: 'test', hook_event_name: 'MenuOpen' },
+    { session_id: 'test', hook_event_name: 'MenuClose' },
   ])
 })

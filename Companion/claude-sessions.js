@@ -1,44 +1,40 @@
-const identifier = /^[a-zA-Z0-9._:-]{1,160}$/
-
 function validId(value) {
-  return typeof value === 'string' && identifier.test(value)
+  return typeof value === 'string' && /^[a-zA-Z0-9._:-]{1,160}$/.test(value)
 }
 
-export class ClaudeSessions {
-  sessions = new Map()
+// This small, in-memory record stays with the CLI across companion restarts.
+export class ClaudeState {
+  activity = 'idle'
+  dialog = false
+  menu = false
+  pending = new Set()
 
-  constructor(deck) {
-    this.deck = deck
+  get state() {
+    if (this.pending.size || this.dialog) return 'waiting'
+    if (this.menu && this.activity === 'idle') return 'menu'
+    return this.activity
   }
 
-  accept({ hook_event_name: name, session_id: id, project, notification_type, tool_name, tool_use_id }) {
-    if (!validId(id) || (tool_use_id !== undefined && !validId(tool_use_id))) return false
-    const deck = this.deck
-    let record = this.sessions.get(id)
-    if (!record) {
-      // Late tool events must never bring back a session that already ended.
-      if (name !== 'SessionStart' && name !== 'UserPromptSubmit') return false
-      if (!deck.freeSlot || typeof project !== 'string' || !project.trim() ||
-          project.length > 48 || /[\/\\\x00-\x1f]/.test(project)) return false
-      const slot = deck.freeSlot
-      deck.add('Claude Code', project, slot)
-      record = { slot, activity: 'idle', dialog: false, pending: new Set() }
-      this.sessions.set(id, record)
-    }
-    const { slot, pending } = record
+  accept({ hook_event_name: name, notification_type, tool_name, tool_use_id }) {
+    if (tool_use_id !== undefined && !validId(tool_use_id)) return false
+    const pending = this.pending
     switch (name) {
       case 'SessionStart':
         break
       case 'DialogOpen':
-        record.dialog = true
+        this.dialog = true
         break
       case 'DialogClose':
-        record.dialog = false
+        this.dialog = false
         pending.delete('attention')
+        break
+      case 'MenuOpen':
+      case 'MenuClose':
+        this.menu = name === 'MenuOpen'
         break
       case 'UserPromptSubmit':
         pending.clear()
-        record.activity = 'running'
+        this.activity = 'running'
         break
       case 'PreToolUse':
         if (!['AskUserQuestion', 'ExitPlanMode'].includes(tool_name)) return false
@@ -64,7 +60,7 @@ export class ClaudeSessions {
             pending.delete('elicitation')
             break
           case 'permission_prompt':
-            if (record.activity === 'running' && !pending.size) pending.add('prompt')
+            if (this.activity === 'running' && !pending.size) pending.add('prompt')
             break
           default:
             return false
@@ -79,18 +75,54 @@ export class ClaudeSessions {
       case 'Interrupt':
       case 'StopFailure':
         pending.clear()
-        record.activity = name === 'StopFailure' ? 'failed' : 'idle'
+        this.activity = name === 'StopFailure' ? 'failed' : 'idle'
         break
-      case 'SessionEnd':
-        this.sessions.delete(id)
-        deck.remove(slot)
-        return true
       default:
         return false
     }
-    // A settings dialog can cover an idle session or a running turn. Closing
-    // it must not resolve an outstanding tool request.
-    deck.setState(slot, record.dialog || pending.size ? 'waiting' : record.activity)
     return true
+  }
+}
+
+// Direct hook clients from earlier launches have no heartbeat. Let them age
+// out instead of leaving their last known state on the deck indefinitely.
+export class ClaudeSessions {
+  sessions = new Map()
+
+  constructor(deck) {
+    this.deck = deck
+  }
+
+  accept(event) {
+    const { hook_event_name: name, session_id: id, project } = event
+    if (!validId(id)) return false
+    let record = this.sessions.get(id)
+    if (!record) {
+      if (name !== 'SessionStart' && name !== 'UserPromptSubmit') return false
+      if (!this.deck.freeSlot || typeof project !== 'string' || !project.trim() ||
+          project.length > 48 || /[\/\\\x00-\x1f]/.test(project)) return false
+      const slot = this.deck.freeSlot
+      this.deck.add('Claude Code', project, slot)
+      record = { slot, status: new ClaudeState() }
+      this.sessions.set(id, record)
+    }
+    if (name === 'SessionEnd') {
+      this.sessions.delete(id)
+      this.deck.remove(record.slot)
+      return true
+    }
+    if (!record.status.accept(event)) return false
+    record.seen = Date.now()
+    this.deck.setState(record.slot, record.status.state)
+    return true
+  }
+
+  expire(now = Date.now()) {
+    for (const [id, record] of this.sessions) {
+      if (now - record.seen >= 60000) {
+        this.sessions.delete(id)
+        this.deck.remove(record.slot)
+      } else if (now - record.seen >= 8000) this.deck.setState(record.slot, 'stale')
+    }
   }
 }

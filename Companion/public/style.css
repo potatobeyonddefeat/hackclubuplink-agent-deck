@@ -137,6 +137,8 @@ main {
 .identity b { font-size: 15px; font-weight: 600; letter-spacing: -.014em }
 .identity small { font-size: 13px; font-weight: 400; color: var(--muted) }
 .identity > *, #latest { text-overflow: ellipsis; overflow: hidden; white-space: nowrap }
+[data-state="stale"] { --color: #878b93; --text: #5e6169; --tint: #e7e8eb; --glow: 142 148 158 }
+[data-state="menu"] { --color: #9364d3; --text: #684094; --tint: #f0e9fb; --glow: 188 149 255 }
 [data-state="idle"] { --color: #8992a3; --text: #4f596b; --tint: #e7eaf0; --glow: 210 222 244 }
 .panel[inert] { opacity: .5 }
 #sessions code { color: #25272c; font: 600 12px var(--mono); white-space: nowrap }

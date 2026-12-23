@@ -1,4 +1,5 @@
 import { postEvent } from './claude-events.js'
+import { createConnection } from 'node:net'
 import { basename } from 'node:path'
 import { text } from 'node:stream/consumers'
 
@@ -13,7 +14,14 @@ try {
     tool_use_id: input.tool_use_id,
   }
   if (input.hook_event_name === 'PreToolUse') event.tool_name = input.tool_name
-  await postEvent(event, process.env.AGENT_DECK_PORT ?? 4173)
+  if (process.env.AGENT_DECK_SOCKET) {
+    const socket = createConnection(process.env.AGENT_DECK_SOCKET)
+    socket.setTimeout(800, () => socket.destroy())
+    socket.on('error', () => socket.destroy())
+    socket.end(JSON.stringify(event))
+  } else {
+    await postEvent(event, process.env.AGENT_DECK_PORT ?? 4173)
+  }
 } catch {
   // Ignore malformed input and return no hook decision.
 }

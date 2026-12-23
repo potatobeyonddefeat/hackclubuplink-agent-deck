@@ -1,5 +1,7 @@
 export const states = {
   idle: 'Idle',
+  stale: 'Stale',
+  menu: 'Menu',
   running: 'Running',
   waiting: 'Waiting for approval',
   completed: 'Completed',
