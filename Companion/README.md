@@ -1,23 +1,48 @@
-# Virtual Agent Deck
+# Agent Deck companion
 
-From this directory, run `npm start` with Node.js 20 or newer. Open [127.0.0.1:4173](http://127.0.0.1:4173) in a browser. There are no packages to install.
+Run `npm start` in this directory with Node.js 20 or newer. Open [the live deck](http://127.0.0.1:4173) in a browser. There are no packages to install.
 
-## Try the queue
+## Connect Claude Code
 
-1. A1 starts out waiting for approval. Select A2 and click **Waiting** to put a second session in the queue.
-2. Press the circular arrows on the deck. Focus moves to A1. Press again to return to A2. Both requests stay open.
-3. Set A2 to **Completed** and press the arrows again. Only A1 needs attention now.
+With Ollama running and `qwen3.5:9b` installed, open a second terminal in this directory and run `npm run claude:local`. This starts Claude Code with the local model. To try it in an empty project instead, run these commands from `Companion/` in that terminal.
 
-**Run demo** changes one session every 2.2 seconds. Choosing a state manually pauses playback. The reset button restores the three original sessions.
+```sh
+launcher="$PWD/claude.js"
+project="$(mktemp -d)/deck-check"
+mkdir "$project" && cd "$project"
+node "$launcher" --ollama qwen3.5:9b --permission-mode manual --tools AskUserQuestion
+```
 
-## Controls
+For an existing Claude Code account, run `node "$launcher"` in the project instead. The launcher passes [hooks](https://code.claude.com/docs/en/hooks) through `--settings` for this session only. Starting `claude` directly won't register a session. The [Ollama option](https://docs.ollama.com/integrations/claude-code) sets the model endpoint for the child process to `127.0.0.1:11434`.
 
-Press **?** for the key map. The six frosted keys correspond to **1–6** on the keyboard. Click an empty key to add a session. Click the selected session in the list to inspect its history or remove it.
+## Check A1
 
-The cube key cycles the focus filter between all sessions, Claude Code and Codex. The silver dial sets effort for the selected session. The black dial scrolls the activity log. Drag or use the mouse wheel to turn either dial.
+In Claude Code, enter “Use AskUserQuestion to ask which LED color I prefer, Blue or Green. After I choose, reply with only that color.”
 
-Use the **Connected** menu to simulate unplugging the deck. The demo keeps running on the host. Reconnecting restores the current state.
+| In the terminal | On the deck |
+| --- | --- |
+| Open the session | A1 appears idle |
+| Submit the prompt | Running |
+| The choice opens | [Waiting for input](docs/claude-waiting.png) |
+| Choose Blue | Running, then Idle once the turn stops |
+| Enter `/exit` | [A1 clears](docs/claude-exit.png) |
 
-Everything runs in the browser. The session names and events are fixtures. The mic key and faders only change the simulation. Reloading clears all changes.
+Both screenshots came from one run with Claude Code 2.1.345 and Qwen 3.5 9B on Ollama. The last five events stay visible after exit.
 
-Run `npm test` to check the session model and queue.
+Keys 1–6 select sessions on the deck. The circular arrows cycle through sessions waiting for input. The star opens history and the black dial scrolls activity. Answer questions and permissions in Claude Code. The deck cannot approve, cancel or send prompts.
+
+## How updates work
+
+The hook reads Claude Code's event on stdin and posts a small JSON message to `/api/claude` on loopback. It sends the session ID, project folder name, event name and relevant tool or notification identifiers. Prompts, answers, tool arguments and transcripts stay out of the companion. The hook returns no decisions.
+
+The server assigns up to six slots and streams snapshots over `/api/live/events`. Tabs share session state and reconnect after a reload. The server keeps this state and the last 200 activity entries in memory. A force-killed CLI can miss `SessionEnd` and leave a stale key. Restarting the server clears all slots. An open session can register again on its next prompt.
+
+## Simulator
+
+Open [Simulator](http://127.0.0.1:4173/?mode=simulator) to try the controls without a CLI. The simulator has its own sessions and queue. **Run demo** changes one session every 2.2 seconds. Choosing a state pauses playback. Reset restores the three samples.
+
+Press **?** for the key map. Select A2 and click **Waiting**. A1 and A2 should both need attention. Press the circular arrows twice to switch between them, then set A2 to **Completed**. Only A1 should remain in the queue.
+
+Use **Connected** to simulate unplugging the deck. Playback continues on the server. Reconnecting restores current state. The faders are local to the tab and leave system settings alone.
+
+Run `npm test` to check the queue, hooks, HTTP endpoint and live stream. The HTTP tests use temporary loopback ports.
