@@ -22,18 +22,23 @@ export class ClaudeSessions {
           project.length > 48 || /[\/\\\x00-\x1f]/.test(project)) return false
       const slot = deck.freeSlot
       deck.add('Claude Code', project, slot)
-      record = { slot, pending: new Set() }
+      record = { slot, activity: 'idle', dialog: false, pending: new Set() }
       this.sessions.set(id, record)
     }
     const { slot, pending } = record
-    const session = deck.sessions.get(slot)
-    const update = state => deck.setState(slot, state)
     switch (name) {
       case 'SessionStart':
         break
+      case 'DialogOpen':
+        record.dialog = true
+        break
+      case 'DialogClose':
+        record.dialog = false
+        pending.delete('attention')
+        break
       case 'UserPromptSubmit':
         pending.clear()
-        update('running')
+        record.activity = 'running'
         break
       case 'PreToolUse':
         if (!['AskUserQuestion', 'ExitPlanMode'].includes(tool_name)) return false
@@ -41,41 +46,51 @@ export class ClaudeSessions {
         // fall through
       case 'PermissionRequest':
         pending.add(tool_use_id ?? 'prompt')
-        update('waiting')
         break
       case 'Notification':
-        if (notification_type === 'elicitation_response') {
-          pending.delete('elicitation')
-          if (session.state === 'waiting' && !pending.size) update('running')
-        } else if (notification_type === 'elicitation_dialog') {
-          pending.add('elicitation')
-          update('waiting')
-        } else if (notification_type === 'permission_prompt') {
-          if (session.state === 'running') {
-            pending.add('prompt')
-            update('waiting')
-          }
-        } else return false
+        switch (notification_type) {
+          case 'agent_needs_input':
+            pending.add('attention')
+            break
+          case 'agent_completed':
+            pending.delete('attention')
+            break
+          case 'elicitation_dialog':
+          case 'elicitation_url_dialog':
+            pending.add('elicitation')
+            break
+          case 'elicitation_response':
+          case 'elicitation_complete':
+            pending.delete('elicitation')
+            break
+          case 'permission_prompt':
+            if (record.activity === 'running' && !pending.size) pending.add('prompt')
+            break
+          default:
+            return false
+        }
         break
       case 'PostToolUse':
       case 'PostToolUseFailure':
         pending.delete('prompt')
         pending.delete(tool_use_id)
-        if (session.state === 'waiting' && !pending.size) update('running')
         break
       case 'Stop':
       case 'Interrupt':
       case 'StopFailure':
         pending.clear()
-        update(name === 'StopFailure' ? 'failed' : 'idle')
+        record.activity = name === 'StopFailure' ? 'failed' : 'idle'
         break
       case 'SessionEnd':
         this.sessions.delete(id)
         deck.remove(slot)
-        break
+        return true
       default:
         return false
     }
+    // A settings dialog can cover an idle session or a running turn. Closing
+    // it must not resolve an outstanding tool request.
+    deck.setState(slot, record.dialog || pending.size ? 'waiting' : record.activity)
     return true
   }
 }

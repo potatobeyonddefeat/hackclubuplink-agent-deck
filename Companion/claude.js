@@ -1,5 +1,7 @@
-import { spawnSync } from 'node:child_process'
+import { spawn } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
+import { notifications, postEvent } from './claude-events.js'
+import { watchDialogs } from './claude-dialogs.js'
 
 const args = process.argv.slice(2)
 if (args[0] === '--ollama') {
@@ -29,14 +31,16 @@ for (const name of [
 ]) {
   const rule = { hooks: [{ type: 'command', command, timeout: 2 }] }
   if (name === 'PreToolUse') rule.matcher = 'AskUserQuestion|ExitPlanMode'
-  if (name === 'Notification') rule.matcher = 'permission_prompt|elicitation_dialog|elicitation_response'
+  if (name === 'Notification') rule.matcher = notifications.join('|')
   hooks[name] = [rule]
 }
 
 // --settings applies to this process only. Leave the user's settings files alone.
-const result = spawnSync('claude', ['--settings', JSON.stringify({ hooks }), ...args], {
+const port = process.env.PORT ?? '4173'
+const child = spawn('claude', ['--settings', JSON.stringify({ hooks }), ...args], {
   stdio: 'inherit',
-  env: { ...process.env, AGENT_DECK_PORT: process.env.PORT ?? '4173' },
+  env: { ...process.env, AGENT_DECK_PORT: port },
 })
-if (result.error) console.error(result.error.message)
-process.exitCode = result.status ?? 1
+child.on('error', error => console.error(error.message))
+child.on('close', code => { process.exitCode = code ?? 1 })
+if (child.pid && process.stdin.isTTY) watchDialogs(child, event => postEvent(event, port))
