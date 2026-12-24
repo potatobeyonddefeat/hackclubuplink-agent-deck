@@ -2,7 +2,7 @@
 
 import time
 
-import adafruit_ssd1306
+import adafruit_ssd1305
 import analogio
 import board
 import digitalio
@@ -12,6 +12,42 @@ import usb_cdc
 import usb_hid
 
 from deck import Buttons, Fader, KEYS, frame, key_mask, pixels
+
+
+class PicoOLED(adafruit_ssd1305.SSD1305_I2C):
+    """Waveshare Pico-OLED-2.23 with the flex facing the keys."""
+
+    def __init__(self, bus, reset):
+        # Release reset before I2CDevice probes the address, including on retry.
+        reset.value = False
+        time.sleep(.010)
+        reset.value = True
+        time.sleep(.010)
+        self.ready = False
+        super().__init__(128, 32, bus, addr=0x3c, col=4, external_vcc=True)
+
+    def poweron(self):
+        # The base constructor calls poweron before init_display. Keep the
+        # pixels off until the contrast is set and old RAM contents are gone.
+        if self.ready:
+            super().poweron()
+
+    def init_display(self):
+        self.poweroff()
+        self.contrast(0x3f)
+        for cmd in (
+            0xa1, 0xc8, 0xa6,        # segment remap, COM scan, normal video
+            0xa8, 31, 0xda, 0x12,    # 32 rows, alternate COM pins
+            0xd3, 0, 0x40,           # offset and start line
+            0xd5, 0xf0, 0xd8, 0x05,  # panel clock and drive mode
+            0xd9, 0xc2, 0xdb, 0x08,  # precharge and VCOMH
+            0x20, 0, 0xa4,           # horizontal addressing, display RAM
+        ):
+            self.write_cmd(cmd)
+        self.fill(0)
+        self.show()
+        self.ready = True
+        self.poweron()
 
 
 class Expander:
@@ -193,6 +229,8 @@ def run():
     data.switch_to_output(value=False)
     dark = bytearray(36)
     neopixel_write.neopixel_write(data, dark)
+    reset = digitalio.DigitalInOut(board.D9)
+    reset.switch_to_output(value=True)
     bus = board.I2C()
     expander = Expander(bus)
     if expander.read() == 1 << KEYS.index("REVIEW"):
@@ -258,9 +296,7 @@ def run():
             lines = controls.screen(now) if expander.ready else ("Check U2", "MCP23017", "Address 0x20")
             try:
                 if oled is None:
-                    oled = adafruit_ssd1306.SSD1306_I2C(128, 32, bus, addr=0x3c)
-                    oled.contrast(0x3f)
-                    oled.rotate(False)  # Rear connector towards the faders.
+                    oled = PicoOLED(bus, reset)
                 if lines != screen:
                     oled.fill(0)
                     for i, line in enumerate(lines):
