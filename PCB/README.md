@@ -109,7 +109,7 @@ kicad-cli pcb drc --refill-zones --all-track-errors --schematic-parity --severit
 
 1. Fit U2, U3 and the passives. On the back, solder one MINI-E first. Its lens faces through the window. The dot marks pad 1 (VDD). Check the other pads against the [MINI-E drawing](https://cdn-shop.adafruit.com/product-files/4960/4960_SK6812MINI-E_REV02_EN.pdf) before fitting the rest.
 2. With USB disconnected, check for shorts between ground, 3.3 V and 5 V. Fit the XIAO with USB facing the board edge. Verify J1 voltage and polarity before plugging in the OLED.
-3. With Rev B firmware, hold REVIEW (SW11) while resetting the XIAO. One dim green pixel walks from D1 to D12. Check D1 first and repeat with the rest of the chain fitted. Measure the USB draw before raising brightness. Leave headroom for the controller, display and expander. Avoid an unrestricted full-white test.
+3. With Rev B firmware, hold REVIEW (SW11) while resetting the XIAO. One dim green pixel walks from D1 to D12. Check D1 first and repeat with the rest of the chain fitted. Follow the [100 mA USB budget and measurement procedure](../Firmware/README.md#usb-power) before raising brightness. Avoid an unrestricted full-white test.
 4. Scan the bus, verify U2 and the OLED, then test each key, both switch clicks and both rotation directions. Sweep both sliders to check travel and direction before closing the case.
 
 ### Footprint references

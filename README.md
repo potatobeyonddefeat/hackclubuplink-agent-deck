@@ -8,6 +8,8 @@ Agent Deck is a USB control surface for managing coding sessions on a Mac. Six k
 
 **Build Rev B with the 0.91″ Waveshare 14657.** The assembly, print files and firmware use its 128 × 32 SSD1306. The two-tone caps shown here are optional.
 
+The board has passed the digital checks. Physical fit and the [100 mA USB power budget](Firmware/README.md#usb-power) still need verification on the first build.
+
 ## Hardware
 
 Rev B puts the six session keys in the top two rows and the six commands below them. The two clickable knobs sit between the keys and faders. A 99 × 99 mm two-layer board sits on six posts inside the 140 × 120 mm [printed case](docs/assembly.md). The USB-C socket faces the rear.
@@ -20,7 +22,7 @@ Rev B puts the six session keys in the top two rows and the six commands below t
 | --- | --- |
 | [![Rev B schematic](PCB/docs/schematic.png)](PCB/docs/schematic.pdf) | [![Front and back copper tracks](PCB/docs/routing.png)](PCB/docs/routing.png) |
 
-KiCad 10.0.9 reports [zero ERC errors or warnings](PCB/checks/erc.txt), [zero DRC violations and zero unconnected pads](PCB/checks/drc.txt). All PCB checks are enabled. See the [pin map and LED footprint notes](PCB/README.md) and [full-size fit sheet](PCB/docs/board-fit.pdf). This revision has passed the digital checks. Physical fit and electrical testing are still open.
+KiCad 10.0.9 reports [zero ERC errors or warnings](PCB/checks/erc.txt), [zero DRC violations and zero unconnected pads](PCB/checks/drc.txt). All PCB checks are enabled. See the [pin map, encoder slots and LED footprint notes](PCB/README.md) and [full-size fit sheet](PCB/docs/board-fit.pdf).
 
 ### Bill of materials
 

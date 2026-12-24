@@ -11,4 +11,4 @@ These files go together. Check that the top two rows read A1–A3 and A4–A6 an
 
 [Assembled model](../CAD/AgentDeck.step) · [Parts list](../PCB/BOM.csv) · [Print orientation and wiring](../docs/assembly.md) · [Firmware setup](../Firmware/README.md)
 
-Use the updated 3.70 × 3.70 mm LED windows. Confirm the kit against the [printable check](../PCB/docs/board-fit.pdf) before ordering. The physical build is pending.
+Use the updated 3.70 × 3.70 mm LED windows. Confirm the kit against the [printable check](../PCB/docs/board-fit.pdf) before ordering. The firmware declares 100 mA for the whole deck. Check [USB draw and startup](../Firmware/README.md#usb-power) on the first assembled board.

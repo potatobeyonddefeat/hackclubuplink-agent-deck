@@ -6,6 +6,8 @@ KEYS = ("A1", "A2", "A3", "VOICE", "A4", "A5", "A6", "FOCUS",
         "NEW", "STOP", "REVIEW", "PROFILE", "BROWSE", "SCROLL")
 # Zero-based strip offsets by switch number. SW4, SW8 and SW12 form the bottom row.
 PIXELS = (2, 1, 0, 9, 3, 4, 5, 10, 8, 7, 6, 11)
+# Shared across all 36 channels. The strip also draws current with every pixel off.
+RGB_LIMIT = 128
 STATES = {
     "idle": (0, 7, 2), "running": (0, 12, 45), "completed": (0, 38, 6),
     "waiting": (46, 16, 0), "failed": (42, 0, 0), "menu": (24, 0, 30),
@@ -98,7 +100,7 @@ def pixels(sessions, preview, pressed):
         index = 3 * PIXELS[i]
         buf[index], buf[index + 1], buf[index + 2] = g, r, b
     total = sum(buf)
-    if total > 384:
+    if total > RGB_LIMIT:
         for i, value in enumerate(buf):
-            buf[i] = value * 384 // total
+            buf[i] = value * RGB_LIMIT // total
     return buf

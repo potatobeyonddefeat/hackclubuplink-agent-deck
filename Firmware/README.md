@@ -44,8 +44,24 @@ Both faders must be wired before use. They take the first reading as their start
 - Hold REVIEW (SW11) while resetting the XIAO for a six-second strip test. One dim green pixel travels from D1 to D12 in [wiring order](../PCB/README.md#key-and-led-order), then the strip goes dark and normal operation starts. This works without the companion.
 - The expander is at `0x20`. Both banks use bits 0–6 with internal pull-ups. GPIOB reads SW1–6 and the upper click. GPIOA reads SW7–12 and the lower click. The debounce period is 20 ms. **Check U2** indicates an I²C read fault.
 - The display is at `0x3C` on D4/D5. The firmware retries a missing display. Both encoders start at four transitions per detent. Check direction and count on the actual EC11E variants.
-- D8 starts with the strip dark. Idle is dim green, running blue, waiting amber, completed green, failed red and a possible menu purple. Stale and empty keys stay dark. Strip output is GRB. The sum of the 36 channel values is capped at 384 out of 9180. This software limit needs a USB current measurement on the assembled board.
+- D8 starts with the strip dark. Idle is dim green, running blue, waiting amber, completed green, failed red and a possible menu purple. Stale and empty keys stay dark. Strip output is GRB.
 - Press each session key with a different slot previewed. Verify FOCUS alternates between two waiting sessions. Unplug the host or stop the companion. All twelve LEDs should go dark within three seconds of the last valid frame.
+
+## USB power
+
+The [CircuitPython 11.0.1 configuration descriptor](https://github.com/adafruit/circuitpython/blob/11.0.1/supervisor/shared/usb/usb_desc.c#L90-L99) sets `bMaxPower` to `0x32`. The shipped UF2 contains the same value. That gives the entire configured deck **100 mA at USB input**. Aim for 90 mA or less in normal use and keep 10 mA in reserve. The first board still needs measurements.
+
+| Load | Estimate or design allowance |
+| --- | --- |
+| 12 MINI-E controllers | About 12 mA at 1 mA typical per pixel, even when dark |
+| LED light output | About 6 mA average at the firmware ceiling, using 12 mA × 128 / 255 |
+| Everything else | About 72 mA available within the 90 mA target for the XIAO, OLED, expander, buffer, faders, pull-ups and conversion losses |
+
+These are planning figures using the [MINI-E data sheet, pages 5–6](https://cdn-shop.adafruit.com/product-files/4960/4960_SK6812MINI-E_REV02_EN.pdf#page=5). The firmware scales the sum of all 36 channel values to at most 128 and sets OLED contrast to `0x3f` before drawing text. Neither setting limits instantaneous current. The BRT fader changes host brightness only.
+
+Measure at the USB input with the 0.91″ panel installed. Record startup and reconnect inrush separately. Check idle, the strip walk, six busy slots, a full status screen and simultaneous button presses. Capture peak current and voltage at the XIAO and last LED. Also check suspend and resume. If normal draw exceeds 90 mA, investigate before raising brightness. If the configured load exceeds 100 mA, reduce the load or redesign the power path and USB configuration before use.
+
+The [960 × 240 UART panel](https://www.buydisplay.com/download/manual/ER-TFT3.71-1-5982_Datasheet.pdf#page=11) specifies 250 mA typical and 380 mA maximum at 5 V. It exceeds this budget by itself. Keep it off Rev B and its 3.3 V I²C header.
 
 ## USB data
 

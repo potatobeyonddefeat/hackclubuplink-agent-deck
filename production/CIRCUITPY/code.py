@@ -259,6 +259,7 @@ def run():
             try:
                 if oled is None:
                     oled = adafruit_ssd1306.SSD1306_I2C(128, 32, bus, addr=0x3c)
+                    oled.contrast(0x3f)
                     oled.rotate(False)  # Rear connector towards the faders.
                 if lines != screen:
                     oled.fill(0)
