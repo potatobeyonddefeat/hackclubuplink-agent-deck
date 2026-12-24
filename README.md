@@ -52,9 +52,9 @@ Press A1–A6 to focus a live session. Turn the upper dial to preview a project 
 
 ## Companion
 
-The [companion](Companion/README.md) tracks Claude Code and Codex sessions started through its launchers. Both share the same attention queue. Questions and approvals stay in the terminal.
+The [companion](Companion/README.md) tracks Claude Code and Codex sessions started through its launchers. Both share the same attention queue. Questions and approvals stay in the terminal. The browser view below uses sample sessions, a wider status display and labeled keys.
 
-[![Virtual deck with two live sessions waiting for input](Companion/docs/claude-and-codex.png)](Companion/README.md)
+[![Virtual deck with four sample sessions and two waiting for input](Companion/docs/live.png)](Companion/README.md)
 
 ## Build progress
 

@@ -1,6 +1,6 @@
 import { autoDetect } from '@serialport/bindings-cpp'
 import { SerialPortStream } from '@serialport/stream'
-import { slots } from './public/controls.js'
+import { browseSessions } from './public/controls.js'
 
 function summary(session) {
   const { id, slot, provider, project, state } = session
@@ -51,10 +51,8 @@ export function connectDeck(port, live) {
     }
     if (!version || !current) return
     if (line === 'NEXT' || line === 'PREV') {
-      const keys = slots.filter(key => live.deck.sessions.has(key))
       const step = line === 'NEXT' ? 1 : -1
-      const index = (keys.indexOf(current.slot) + step + keys.length) % keys.length
-      current = live.deck.sessions.get(keys[index])
+      current = browseSessions(live.deck.sessions, current, step) ?? current
       display()
     } else if (version === 1 && line === 'PRESS ' + current.id && current.state !== 'stale') {
       live.handle({ action: 'select', id: current.id, slot: current.slot })

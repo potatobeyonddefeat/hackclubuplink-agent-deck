@@ -183,11 +183,11 @@ time { font: 12px/1.5 var(--mono); color: #858992 }
 .readouts { gap: 22px; font: 13px var(--mono) }
 .readouts span { gap: 9px }
 
-/* The metal case spans x=86…1272, y=124…1056 in the original image. */
+/* Top view of the 140 × 120 mm lid, measured from its rear left corner. */
 .device {
   container-type: inline-size;
   isolation: isolate;
-  aspect-ratio: 1186 / 932;
+  aspect-ratio: 140 / 120;
   width: 100%;
   position: relative;
   user-select: none;
@@ -195,38 +195,35 @@ time { font: 12px/1.5 var(--mono); color: #858992 }
   -webkit-tap-highlight-color: transparent;
 }
 .surface {
-  --u: calc(100cqw / 1186);
+  --mm: calc(100cqw / 140);
   position: absolute;
-  left: calc(-86 * var(--u));
-  top: calc(-124 * var(--u));
-  width: calc(1354 * var(--u));
-  height: calc(1161 * var(--u));
+  inset: 0;
   pointer-events: none;
 }
-.surface img { width: 100%; clip-path: url(#enclosure) }
-.device::before, .device::after {
+.surface img { display: block; width: 100% }
+.device::before {
   content: "";
   position: absolute;
   z-index: -1;
-  inset: 14% 3% 1%;
-  border-radius: 14% / 18%;
-  box-shadow: 0 2.5cqw 2.7cqw #15161845, 0 4cqw 6cqw #1c202531;
+  inset: 1% .6% 0;
+  border-radius: 8% / 9%;
+  box-shadow: 0 .85cqw .15cqw #252936, 0 1.35cqw .5cqw #20202c55, 0 3cqw 6cqw #1c202536;
 }
-.device::after { inset: 50% 7% 0; box-shadow: 0 .7cqw 1cqw #13151b59 }
-.surface button, .surface label { position: absolute; pointer-events: auto }
+.surface button, .surface label { pointer-events: auto }
 .surface button:disabled, .surface label:has(input:disabled) { pointer-events: none }
 .display {
   display: flex;
   align-items: center;
   justify-content: space-between;
   position: absolute;
-  top: calc(219 * var(--u));
-  left: calc(277 * var(--u));
-  width: calc(802 * var(--u));
-  height: calc(78 * var(--u));
-  background: repeating-linear-gradient(#ffffff03 0 1px, transparent 1px 3px), linear-gradient(#0b0c0f, #101114);
-  border-radius: calc(12 * var(--u));
-  padding: 0 calc(32 * var(--u));
+  top: calc(9 * var(--mm));
+  left: calc(10 * var(--mm));
+  width: calc(88 * var(--mm));
+  height: calc(16 * var(--mm));
+  background: repeating-linear-gradient(#ffffff03 0 1px, transparent 1px 3px), linear-gradient(#090c11, #101317);
+  border-radius: 1.3cqw;
+  box-shadow: 0 0 0 .45cqw #23262e, 0 .22cqw .35cqw .45cqw #ffffff40, inset 0 .5cqw 1cqw #0009;
+  padding: 0 3cqw;
   text-transform: uppercase;
   font: 500 2.22cqw var(--mono);
   color: #e9f4ff;
@@ -234,7 +231,7 @@ time { font: 12px/1.5 var(--mono); color: #858992 }
   letter-spacing: .03em;
   white-space: pre;
 }
-.display b { font-size: 3.15cqw; font-weight: 500 }
+.display b { font-size: 3cqw; font-weight: 500 }
 .display small { font-size: 1.87cqw; max-width: 22cqw; text-overflow: ellipsis; overflow: hidden }
 .display span { display: flex; align-items: center; gap: 1.1cqw }
 .display span[data-state]::before {
@@ -245,34 +242,39 @@ time { font: 12px/1.5 var(--mono); color: #858992 }
   box-shadow: 0 0 .7cqw var(--color);
   border-radius: 50%;
 }
-.key, .dial span, .guide-icon {
-  background-image: url(/agent-deck.png);
-  background-repeat: no-repeat;
-  background-size: calc(1354 * var(--u)) calc(1161 * var(--u));
-  background-position: calc(-1 * var(--x) * var(--u)) calc(-1 * var(--y) * var(--u));
+.keys {
+  position: absolute;
+  top: calc(29.4 * var(--mm));
+  left: calc(20.95 * var(--mm));
+  display: grid;
+  grid-template-columns: repeat(3, calc(18.1 * var(--mm)));
+  grid-auto-rows: calc(18.1 * var(--mm));
+  gap: calc(.95 * var(--mm));
 }
 .key {
-  left: calc(var(--x) * var(--u));
-  top: calc(var(--y) * var(--u));
-  width: calc(var(--w) * var(--u));
-  height: calc(var(--h) * var(--u));
-  border-radius: 24% 24% 19% 19%;
+  position: relative;
+  flex-direction: column;
+  gap: .65cqw;
+  border-radius: 11%;
   transition: filter .12s, transform .08s;
-  font: 600 2.55cqw var(--mono);
-  padding-bottom: 2cqw;
-  color: #272a32b3;
-  text-shadow: 0 1px 1px #ffffff80;
+  font: 600 1.4cqw var(--mono);
+  color: #edf1fa;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  text-shadow: 0 .12cqw .3cqw #0008;
 }
-.key:hover { filter: brightness(1.09) }
-.key:active { transform: translateY(.75cqw) scale(.96); filter: brightness(.92) }
+.key svg { width: 4.2cqw; height: 4.2cqw; stroke-width: 1.65 }
+.key:hover { background: #ffffff10 }
+.key:active { transform: translateY(.35cqw) scale(.96); background: #0002 }
 .key .cap {
   position: absolute;
   inset: 0;
   display: grid;
-  padding-bottom: 2.2cqw;
   place-items: center;
   border-radius: inherit;
+  font-size: 2.65cqw;
   color: #34353d73;
+  text-shadow: 0 1px 1px #ffffff80;
 }
 .key[data-state] .cap {
   color: #17212cd6;
@@ -292,71 +294,81 @@ time { font: 12px/1.5 var(--mono); color: #858992 }
 }
 .key[aria-pressed=true] .cap { outline: .36cqw solid #fff; outline-offset: -.48cqw }
 .dial {
-  --x: 306;
-  --y: 762;
-  --diameter: 118;
-  --height: 99;
-  left: calc(var(--x) * var(--u));
-  top: calc(var(--y) * var(--u));
-  width: calc(var(--diameter) * var(--u));
-  height: calc(146 * var(--u));
-  border-radius: 42%;
+  --y: 48;
+  position: absolute;
+  left: calc(82.6 * var(--mm));
+  top: calc((var(--y) - 8.4) * var(--mm));
+  width: calc(16.8 * var(--mm));
+  height: calc(16.8 * var(--mm));
+  border-radius: 50%;
   touch-action: none;
   cursor: grab;
 }
 .dial span {
-  position: absolute;
-  top: 0;
   width: 100%;
-  height: calc(var(--height) * var(--u));
-  border-radius: 50%;
-  transform: scaleY(.84) rotate(var(--angle, 0deg)) scaleY(1.19);
+  height: 100%;
+  border-radius: inherit;
+  background: url(/agent-deck.png) calc(-82.6 * var(--mm)) calc((8.4 - var(--y)) * var(--mm)) / 100cqw auto;
+  transform: rotate(var(--angle, 0deg));
   transition: transform .12s;
 }
-#scroll { --x: 546; --y: 761; --diameter: 122; --height: 103 }
+#scroll { --y: 86.1 }
+.dial::after {
+  content: attr(data-caption);
+  position: absolute;
+  top: 113%;
+  padding: .3cqw .8cqw;
+  background: #39404c;
+  border-radius: .55cqw;
+  font: 600 1.5cqw var(--mono);
+  color: #e4e6ec;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+.dial::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: 7%;
+  height: 23%;
+  width: 4.5%;
+  border-radius: 1cqw;
+  transform-origin: center 187%;
+  transform: rotate(var(--angle, 0deg));
+  transition: transform .12s;
+  background: #39404c;
+}
+#scroll::before { background: #e4e6ec }
 .dial:hover { filter: brightness(1.12) }
 .dial:active { cursor: grabbing }
 .fader {
-  top: calc(382 * var(--u));
-  left: calc(911 * var(--u));
-  width: calc(91 * var(--u));
-  height: calc(496 * var(--u));
-  transform: rotate(-1.6deg);
-}
-#brightness { left: calc(1047 * var(--u)); transform: rotate(-2.2deg) }
-/* Cover the fixed slider positions with a patch of faceplate from below the keys. */
-.fader::before {
-  content: "";
   position: absolute;
-  left: -9%;
-  top: 24%;
-  width: 118%;
-  height: 28%;
-  background: url(/agent-deck.png) calc(-790 * var(--u)) calc(-767 * var(--u)) / calc(1354 * var(--u)) calc(1161 * var(--u));
-  mask-image: radial-gradient(ellipse 66% 64%, black 70%, transparent);
+  top: calc(32.9 * var(--mm));
+  left: calc(108.7 * var(--mm));
+  width: calc(12.6 * var(--mm));
+  height: calc(70.2 * var(--mm));
 }
-#brightness::before { top: 36% }
+#brightness { left: calc(124.7 * var(--mm)) }
 .track {
   position: absolute;
-  inset: 0 10%;
-  background: linear-gradient(90deg, #1d1d1f, #2a2a2c 60%, #222225);
+  inset: 2% 36%;
+  background: linear-gradient(90deg, #12151c, #22252e);
   box-shadow: inset 0 .5cqw .65cqw #000, inset .1cqw -.14cqw .1cqw #ffffff4d;
   border-radius: 5cqw;
 }
 .track::after {
-  position: absolute;
   content: "";
-  inset: 5.2% 40%;
+  position: absolute;
+  inset: 5% 38%;
   border-radius: 2cqw;
   background: linear-gradient(black, #0c0c0e var(--level), #d0d1d3 var(--level), #a1a1a4);
-  box-shadow: inset 0 0 .5cqw #0006, 0 0 1px #000;
 }
 .handle {
   position: absolute;
-  top: calc(8% + .84 * var(--level));
+  top: calc(7.265% + .8547 * var(--level));
   left: 3%;
   width: 94%;
-  height: 15.5%;
+  height: 14.53%;
   transform: translateY(-50%);
   border-radius: 25%;
   background: linear-gradient(90deg, #08080a, #171719 40%, #0c0c0d);
@@ -392,8 +404,8 @@ time { font: 12px/1.5 var(--mono); color: #858992 }
   touch-action: none;
   appearance: none;
 }
-.fader input::-webkit-slider-thumb { appearance: none; height: 6.7cqw; width: 7cqw }
-.fader input::-moz-range-thumb { height: 6.7cqw; width: 7cqw }
+.fader input::-webkit-slider-thumb { appearance: none; height: 7.2857cqw; width: 9cqw }
+.fader input::-moz-range-thumb { height: 7.2857cqw; width: 9cqw }
 .fader:has(:focus-visible) { outline: 2px solid #549fff; border-radius: 5cqw }
 #hint {
   max-width: 100%;
@@ -426,12 +438,18 @@ dialog form:first-child { display: flex; align-items: center; justify-content: s
 dialog p, #sessions p { font-size: 14px; color: #61646c; line-height: 1.55; margin: 15px 0 0 }
 .guide-keys { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 20px 0; font-size: 13px }
 .guide-keys div { display: flex; gap: 10px; align-items: center }
-.guide-icon {
-  --u: .26px;
-  width: 38px;
-  height: 34px;
-  border-radius: 9px;
+.guide-keys svg {
+  width: 32px;
+  height: 32px;
+  padding: 6px;
+  border-radius: 7px;
   flex: none;
+  background: #333844;
+  fill: none;
+  stroke: white;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 #create, #create label { display: grid; gap: 18px; font-size: 14px; font-weight: 500 }
 #create { margin-top: 20px }
@@ -446,7 +464,7 @@ li { display: flex; gap: 12px; padding: 12px 0; font-size: 14px; border-top: 1px
   header { height: 68px }
   footer { height: 50px }
   main { padding-block: 34px }
-  .workspace { width: min(100%, 1140px) }
+  .workspace { width: min(100%, 1080px) }
   .panel { padding-block: 20px }
   .session { height: 63px }
   .simulation { padding-top: 19px; margin-top: 15px }
@@ -508,6 +526,11 @@ li { display: flex; gap: 12px; padding: 12px 0; font-size: 14px; border-top: 1px
 }
 
 @media (max-width: 485px) {
+  .key > span:not(.cap) { display: none }
+  .key svg { width: 5.5cqw; height: 5.5cqw }
+  .key .cap { font-size: 3.4cqw }
+  .display { font-size: 2.6cqw; padding-inline: 2cqw }
+  .display small { font-size: 2.2cqw }
   #connection span { display: none }
   header { padding-inline: 3vw }
   .brand { gap: 6px }

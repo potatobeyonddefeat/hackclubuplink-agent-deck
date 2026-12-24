@@ -1,4 +1,4 @@
-import { clamp, efforts, slots, states } from './controls.js'
+import { browseSessions, clamp, efforts, slots, states } from './controls.js'
 
 const $ = selector => document.querySelector(selector)
 const live = new URLSearchParams(location.search).get('mode') !== 'simulator'
@@ -25,6 +25,7 @@ let historyIndex = 0
 let recording = false
 let targetSlot
 let reviewedSession
+let previewId
 
 function element(tag, text, className) {
   const node = document.createElement(tag)
@@ -60,6 +61,7 @@ function receive(data) {
     freeSlot: slots.find(slot => !sessions.has(slot)),
   }
   historyIndex = 0
+  if (data.action === 'select' || data.action === 'focus') previewId = null
   if ($('#log').open && reviewedSession) {
     reviewedSession = data.sessions.find(s => s.id === reviewedSession.id)
     if (!reviewedSession) $('#log').close()
@@ -75,12 +77,17 @@ function receive(data) {
   if (data.action === 'focus' && !deck.focusQueue.length) flash('None waiting', deck.profile)
 }
 
+function previewSession() {
+  if (previewId) return [...deck.sessions.values()].find(s => s.id === previewId && s.state !== 'stale')
+}
+
 function showScreen() {
   const screen = $('.display')
-  const current = deck.current
+  const current = previewSession() ?? deck.current
   if (!connected()) return screen.replaceChildren(element('b', 'Disconnected'))
   if (recording) return screen.replaceChildren(element('b', 'Mic on'), 'SIMULATED')
   if (!current) return screen.replaceChildren(element('b', 'No sessions'))
+  if (previewId && !previewSession()) return screen.replaceChildren(element('b', 'Preview ended'))
   const status = element('span', shortState(current.state))
   status.dataset.state = current.state
   const other = [...deck.sessions.values()].find(s => s.provider !== current.provider)
@@ -167,7 +174,7 @@ function render() {
   $('#connection span').textContent = !online ? 'Reconnecting…' : pluggedIn ? 'Connected' : 'Disconnected'
   $('#toggle-connection span').textContent = connected() ? 'Disconnect deck' : 'Reconnect deck'
   for (const control of document.querySelectorAll('.surface button, .surface input')) {
-    const simulatorOnly = ['mic', 'stop', 'new-session', 'effort'].includes(control.id)
+    const simulatorOnly = ['mic', 'stop', 'new-session'].includes(control.id)
     control.disabled = !connected() || (live && simulatorOnly)
   }
   for (const slot of slots) {
@@ -180,7 +187,9 @@ function render() {
     button.disabled = !connected() || (live && !session)
     button.setAttribute('aria-label', slot + ' · ' + label)
   }
-  $('#effort').style.setProperty('--angle', ((efforts.indexOf(deck.current?.effort ?? 'Medium') - 1) * 70) + 'deg')
+  const angle = live ? slots.indexOf(previewSession()?.slot ?? deck.selected ?? 'A1') * 30
+    : (efforts.indexOf(deck.current?.effort ?? 'Medium') - 1) * 70
+  $('#effort').style.setProperty('--angle', angle + 'deg')
   $('#scroll').style.setProperty('--angle', -historyIndex * 25 + 'deg')
   renderFader('volume')
   renderFader('brightness')
@@ -291,14 +300,14 @@ for (const state of Object.keys(states)) {
   $('#states').append(button)
 }
 
-const commands = [
-  ['new-session', 'New session', () => newSession()],
-  ['mic', 'Hold to talk', () => setMic(!recording)],
-  ['stop', 'Interrupt', () => send('interrupt', { id: deck.current?.id })],
-  ['focus', 'Focus waiting', () => send('focus')],
-  ['review', 'Review session', () => openLog(deck.current)],
-  ['profile', 'Focus filter', () => send('profile')],
-]
+const commands = {
+  'new-session': ['New', 'New session', 'plus', () => newSession()],
+  mic: ['Voice', 'Hold to talk', 'voice-icon', () => setMic(!recording)],
+  stop: ['Stop', 'Interrupt', 'stop-icon', () => send('interrupt', { id: deck.current?.id })],
+  focus: ['Focus', 'Focus waiting', 'focus-icon', () => send('focus')],
+  review: ['Review', 'Review session', 'review-icon', () => openLog(deck.current)],
+  profile: ['Profile', 'Focus filter', 'profile-icon', () => send('profile')],
+}
 
 function setMic(on) {
   if (recording === on) return
@@ -328,51 +337,37 @@ function bindHint(control, label) {
   control.onfocus = () => { if (control.matches(':focus-visible')) show() }
 }
 
-function placeCap(node, x, y, w, h) {
-  node.style.setProperty('--x', x)
-  node.style.setProperty('--y', y)
-  node.style.setProperty('--w', w)
-  node.style.setProperty('--h', h)
-}
-
-// The perspective makes the front row slightly wider than the back row.
-const rows = [
-  [337, 132, [228, 382, 537, 696, 844]],
-  [469, 134, [225, 381, 537, 696, 846]],
-  [603, 141, [221, 380, 537, 697, 850]],
+const keyRows = [
+  ['A1', 'A2', 'new-session'],
+  ['A3', 'A4', 'stop'],
+  ['A5', 'A6', 'review'],
+  ['mic', 'focus', 'profile'],
 ]
 
-rows.forEach(([y, height, edges], row) => {
-  for (let col = 0; col < 4; col++) {
-    const button = element('button', '', 'key')
-    const index = row * 2 + col % 2
-    const x = edges[col]
-    placeCap(button, x, y, edges[col + 1] - x - 2, height)
-    if (col < 2) {
-      const slot = slots[index]
-      button.id = slot
-      button.append(element('span', slot, 'cap'))
-      button.onclick = () => {
-        if (deck.sessions.has(slot)) selectSession(slot)
-        else newSession(slot)
-      }
-    } else {
-      const [id, label, action] = commands[index]
-      button.id = id
-      button.setAttribute('aria-label', label)
-      button.onclick = event => {
-        if (id !== 'mic' || event.detail === 0) action()
-      }
-      const guide = element('div', '')
-      const icon = element('span', '', 'guide-icon')
-      placeCap(icon, x, y, 150, 130)
-      guide.append(icon, label)
-      $('.guide-keys').append(guide)
+for (const id of keyRows.flat()) {
+  const button = element('button', '', 'key')
+  button.id = id
+  if (slots.includes(id)) {
+    button.append(element('span', id, 'cap'))
+    button.onclick = () => {
+      if (deck.sessions.has(id)) selectSession(id)
+      else newSession(id)
     }
-    bindHint(button, () => button.getAttribute('aria-label'))
-    $('.keys').append(button)
+  } else {
+    const [name, label, icon, action] = commands[id]
+    button.setAttribute('aria-label', label)
+    button.innerHTML = '<svg aria-hidden="true"><use href="#' + icon + '"/></svg>'
+    button.append(element('span', name))
+    button.onclick = event => {
+      if (id !== 'mic' || event.detail === 0) action()
+    }
+    const guide = element('div', '')
+    guide.append(button.firstChild.cloneNode(true), label)
+    $('.guide-keys').append(guide)
   }
-})
+  bindHint(button, () => button.getAttribute('aria-label'))
+  $('.keys').append(button)
+}
 
 $('#mic').onpointerdown = event => {
   if (event.button !== 0) return
@@ -390,6 +385,10 @@ document.addEventListener('keydown', event => {
 
 function turnDial(id, steps) {
   if (id === 'effort') {
+    if (live) {
+      previewId = browseSessions(deck.sessions, previewSession() ?? deck.current, steps)?.id
+      return render()
+    }
     if (!deck.current) return
     send('effort', { id: deck.current.id, steps })
   } else {
@@ -403,7 +402,10 @@ function turnDial(id, steps) {
 
 for (const id of ['effort', 'scroll']) {
   const dial = $('#' + id)
-  bindHint(dial, () => id === 'effort' ? 'Adjust effort' : 'Scroll activity')
+  const label = id === 'scroll' ? 'Scroll activity' : live ? 'Browse sessions' : 'Adjust effort'
+  dial.dataset.caption = id === 'scroll' ? 'Scroll' : live ? 'Browse' : 'Effort'
+  dial.setAttribute('aria-label', label)
+  bindHint(dial, () => label)
   let origin
   let moved = false
   dial.onpointerdown = event => {
@@ -422,6 +424,11 @@ for (const id of ['effort', 'scroll']) {
   }
   dial.onclick = event => {
     if (event.detail && moved) return
+    if (id === 'effort' && live) {
+      const session = previewId ? previewSession() : deck.current
+      if (session && session.state !== 'stale') selectSession(session.slot)
+      return
+    }
     if (id === 'effort') turnDial(id, deck.current?.effort === 'High' ? -2 : 1)
     else turnDial(id, historyIndex)
   }

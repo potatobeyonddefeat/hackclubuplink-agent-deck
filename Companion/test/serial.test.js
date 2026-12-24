@@ -65,7 +65,21 @@ test('a late press cannot target a stale or replaced session', () => {
   assert.deepEqual(raised, [])
 })
 
-test('Rev A receives all six slots and can focus a key outside the preview', () => {
+test('browsing skips stale keys in both directions without changing focus', () => {
+  const { report, frames, raised, send } = setup()
+  report(1, 'running')
+  report(2, 'stale')
+  report(3, 'waiting')
+  send('DECK 2\nNEXT\nNEXT\nPREV\n')
+  assert.deepEqual(frames.map(f => f.preview), ['A1', 'A3', 'A1', 'A3'])
+  report(2, 'running', 2)
+  report(3, 'stale', 2)
+  send('PREV\n')
+  assert.equal(frames.at(-1).preview, 'A2')
+  assert.deepEqual(raised, [])
+})
+
+test('the full deck receives all six slots and can focus a key outside the preview', () => {
   const { live, report, frames, raised, send } = setup()
   for (let pid = 1; pid <= 6; pid++) report(pid, pid % 2 ? 'waiting' : 'running')
   send('DEC')
@@ -85,7 +99,7 @@ test('Rev A receives all six slots and can focus a key outside the preview', () 
   assert.deepEqual(raised, [4, 1, 3])
 })
 
-test('Rev A rejects wrong, stale and reassigned slots and clears the last key', () => {
+test('the full deck rejects wrong, stale and reassigned slots and clears the last key', () => {
   const { report, frames, send, raised } = setup()
   send('DECK 2\n')
   report(1, 'running')

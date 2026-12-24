@@ -11,10 +11,19 @@
 <body>
   <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
     <defs>
-      <!-- Coordinates are in the 1354 × 1161 concept render. -->
-      <clipPath id="enclosure" clipPathUnits="objectBoundingBox">
-        <path transform="scale(.000738552 .000861326)" d="M253 124 H1104 C1176 124 1230 174 1234 245 L1271 872 V919 C1271 1004 1210 1056 1140 1056 H218 C145 1056 87 998 87 921 V875 L120 241 C124 177 180 124 253 124 Z"/>
-      </clipPath>
+      <symbol id="voice-icon" viewBox="0 0 24 24">
+        <rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2m-7 9v3"/>
+      </symbol>
+      <symbol id="stop-icon" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="3"/></symbol>
+      <symbol id="focus-icon" viewBox="0 0 24 24">
+        <path d="M3 10a9 9 0 0 1 16-4l2 3m0-6v6h-6M21 14a9 9 0 0 1-16 4l-2-3m0 6v-6h6"/>
+      </symbol>
+      <symbol id="review-icon" viewBox="0 0 24 24">
+        <path d="M12 2q1 9 10 10-9 1-10 10Q11 13 2 12 11 11 12 2Z"/>
+      </symbol>
+      <symbol id="profile-icon" viewBox="0 0 24 24">
+        <path d="m12 3 10 5-10 5L2 8ZM2 12l10 5 10-5M2 16l10 5 10-5"/>
+      </symbol>
       <symbol id="keyboard" viewBox="0 0 24 24">
         <rect x="2" y="5" width="20" height="14" rx="3"/>
         <path d="M6 9h.1M10 9h.1M14 9h.1M18 9h.1M6 12h.1M10 12h.1M14 12h.1M18 12h.1M8 15.4h8"/>
@@ -128,12 +137,12 @@
     <div id="live-guide" hidden>
       <p>Start each launcher in its own macOS Terminal tab. Press 1–6 to bring a tab forward or use the circular arrows to cycle through requests. Other terminals support deck selection only.</p>
       <p>Menu hints and stale sessions stay out of the queue. A stale key clears after a minute without a heartbeat.</p>
-      <p>The star key opens session history. Turn the black dial to browse activity. The faders are simulated. Answer questions and permissions in the terminal.</p>
+      <p>The star opens session history. Turn the upper dial to preview a session and click it to focus. The lower dial browses activity. The faders are simulated. Answer questions and permissions in the terminal.</p>
     </div>
     <div id="sim-guide">
-    <p>Click a frosted key or press 1–6 to select a session. An empty key starts a new one.</p>
+    <p>Click a white key or press 1–6 to select a session. An empty key starts a new one.</p>
     <div class="guide-keys"></div>
-    <p>Drag a dial up or down, or use the scroll wheel. Click the silver dial to cycle effort and the black dial to return to the latest activity.</p>
+    <p>Drag a dial up or down, or use the scroll wheel. In Simulator, the upper dial adjusts effort. Click the lower dial to return to the latest activity.</p>
     <p>Slide the faders to adjust volume and brightness. All sessions, inputs and device settings are simulated locally.</p>
     </div>
   </dialog>
