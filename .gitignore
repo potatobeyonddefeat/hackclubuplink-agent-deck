@@ -1,1 +1,11 @@
 .DS_Store
+__pycache__/
+/Companion/node_modules/
+/Firmware/build/
+/tools/build/
+/PCB/*.kicad_prl
+/PCB/*-backups/
+/PCB/~*
+/PCB/*.lck
+/PCB/*.bak
+/PCB/fp-info-cache

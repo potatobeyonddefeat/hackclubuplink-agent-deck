@@ -10,17 +10,17 @@ function summary(session) {
 // Keep the preview independent of the active Terminal tab.
 export function connectDeck(port, live) {
   let current
-  let version
+  let ready = false
   let last
   let input = ''
 
   function display(refresh = false) {
-    if (!version) return
-    const frame = JSON.stringify(version === 2 ? {
+    if (!ready) return
+    const frame = JSON.stringify({
       preview: current?.slot ?? null,
       profile: live.deck.profile,
       sessions: Array.from(live.deck.sessions.values(), summary),
-    } : current ? summary(current) : null)
+    })
     if (refresh || frame !== last) port.write(frame + '\n')
     last = frame
   }
@@ -33,29 +33,23 @@ export function connectDeck(port, live) {
   })
 
   function command(line) {
-    if (line === 'DECK 1' || line === 'DECK 2') {
-      version = Number(line.at(-1))
+    if (line === 'DECK 2') {
+      ready = true
       return display(true)
     }
-    if (version === 2) {
-      if (line === 'PROFILE') return live.handle({ action: 'profile' })
-      if (line === 'FOCUS') return live.handle({ action: 'focus' })
-      if (line.startsWith('PRESS ')) {
-        const [, slot, id, extra] = line.split(' ')
-        const session = live.deck.sessions.get(slot)
-        if (extra === undefined && session && session.id === id && session.state !== 'stale') {
-          live.handle({ action: 'select', id, slot })
-        }
-        return
+    if (!ready) return
+    if (line === 'PROFILE') return live.handle({ action: 'profile' })
+    if (line === 'FOCUS') return live.handle({ action: 'focus' })
+    if (line.startsWith('PRESS ')) {
+      const [, slot, id, extra] = line.split(' ')
+      const session = live.deck.sessions.get(slot)
+      if (extra === undefined && session && session.id === id && session.state !== 'stale') {
+        live.handle({ action: 'select', id, slot })
       }
-    }
-    if (!version || !current) return
-    if (line === 'NEXT' || line === 'PREV') {
+    } else if (current && (line === 'NEXT' || line === 'PREV')) {
       const step = line === 'NEXT' ? 1 : -1
       current = browseSessions(live.deck.sessions, current, step) ?? current
       display()
-    } else if (version === 1 && line === 'PRESS ' + current.id && current.state !== 'stale') {
-      live.handle({ action: 'select', id: current.id, slot: current.slot })
     }
   }
 

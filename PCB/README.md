@@ -4,7 +4,7 @@
 
 Rev B fits the twelve keys, both clickable dials and the XIAO on a 99 × 99 mm board. The OLED and two panel faders connect by cable. That leaves room to move the display and faders when fitting the 140 × 120 mm case.
 
-**Build status** — KiCad 10.0.9 reported [zero ERC errors or warnings](checks/erc.txt), [zero DRC violations and zero unconnected pads](checks/drc.txt). The board matches the schematic. All PCB checks are enabled, including courtyard, footprint type and via alignment checks. No boards have been built or tested yet. Use the [Rev B firmware](../Firmware/README.md). The [bench firmware](../Firmware/bench/README.md) uses a different pin map.
+**Build status** — KiCad 10.0.9 reported [zero ERC errors or warnings](checks/erc.txt), [zero DRC violations and zero unconnected pads](checks/drc.txt). The board matches the schematic. All PCB checks are enabled, including courtyard, footprint type and via alignment checks. No boards have been built or tested yet. Use the [Rev B firmware](../Firmware/README.md).
 
 | Top with USB at the rear | Underside |
 | --- | --- |

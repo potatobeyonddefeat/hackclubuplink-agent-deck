@@ -39,7 +39,7 @@ Start each launcher in its own macOS Terminal tab or window. Press a session key
 
 The first press may ask for permission to control Terminal. If you declined it, check **System Settings → Privacy & Security → Automation** for the app running `npm start`. The launcher reports its process ID and terminal device to the local server. The server checks that they still match before selecting the tab. Neither value appears in the browser. Other terminals, tmux and screen get deck selection only.
 
-For [Rev B](../Firmware/README.md#install) or the [one-key prototype](../Firmware/bench/README.md), set `DECK_PORT` to the board's USB serial device when starting the companion. Leaving it unset keeps the USB connection disabled. The provider filter applies to Focus on both the live web deck and Rev B. Direct session keys can still select any live tab.
+For [Rev B](../Firmware/README.md#install), set `DECK_PORT` to the board's USB serial device when starting the companion. Leaving it unset keeps the USB connection disabled. The provider filter applies to Focus on both the live web deck and Rev B. Direct session keys can still select any live tab.
 
 ## Check a menu
 
@@ -92,5 +92,3 @@ Open [Simulator](http://127.0.0.1:4173/?mode=simulator) to try the controls with
 Press **?** for the key map. Select A2 and click **Waiting**. A1 and A2 should both need attention. Press the circular arrows twice to switch between them, then set A2 to **Completed**. Only A1 should remain in the queue.
 
 Use **Connected** to simulate unplugging the deck. Playback continues on the server. Reconnecting restores current state. The faders are local to the tab and leave system settings alone.
-
-Run `npm test` to check the queue, hooks, HTTP endpoint and live stream. The HTTP tests use temporary loopback ports.

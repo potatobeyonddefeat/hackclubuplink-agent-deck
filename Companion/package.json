@@ -6,8 +6,7 @@
     "postinstall": "node prepare-pty.js",
     "start": "node server.js",
     "claude:local": "node claude.js --ollama qwen3.5:9b",
-    "codex": "node codex.js",
-    "test": "node --test"
+    "codex": "node codex.js"
   },
   "engines": {
     "node": ">=20"

@@ -1,6 +1,6 @@
 # Rev B firmware
 
-The [Rev B board](../PCB/README.md) runs CircuitPython on a Seeed XIAO RP2040. It uses a 128 × 32 SSD1306, an MCP23017, two quadrature encoders, two analogue faders and a single chain of twelve reverse-mounted LEDs. The [one-key bench version](bench/README.md) uses different wiring. Keep it off Rev B.
+The [Rev B board](../PCB/README.md) runs CircuitPython on a Seeed XIAO RP2040. It uses a 128 × 32 SSD1306, an MCP23017, two quadrature encoders, two analogue faders and a single chain of twelve reverse-mounted LEDs.
 
 Look for REV B on the board. The six session keys occupy the two left columns of the first three rows. VOICE, FOCUS and PROFILE run across the bottom. The switch numbers are unchanged from Rev A, but the [LED order](../PCB/README.md#key-and-led-order) is different.
 
@@ -49,10 +49,10 @@ Both faders must be wired before use. They take the first reading as their start
 
 ## USB data
 
-`DECK 2` requests one newline-terminated JSON object containing the preview slot, filter and up to six sessions. Each entry has a short project label, provider, state, slot and session ID. `NEXT` and `PREV` change the preview. `PRESS A2 <id>` focuses only the same session that occupied A2 on the last display update. `FOCUS` and `PROFILE` act on the shared queue. The earlier `DECK 1` handshake still works for the one-key prototype.
+`DECK 2` requests one newline-terminated JSON object containing the preview slot, filter and up to six sessions. Each entry has a short project label, provider, state, slot and session ID. `NEXT` and `PREV` change the preview. `PRESS A2 <id>` focuses only the same session that occupied A2 on the last display update. `FOCUS` and `PROFILE` act on the shared queue.
 
-## Rebuild and test
+## Rebuild the release
 
-Run `sh Firmware/prepare.sh` from the repository root to rebuild the release from the pinned runtime and driver versions. It checks the runtime digest before copying the release into production. Run `python3 Firmware/test_deck.py` for the board tests and `npm test` from Companion for the host tests.
+Run `sh Firmware/prepare.sh` from the repository root to rebuild the release from the pinned runtime and driver versions. It checks the runtime digest before copying the release into production.
 
 The Mac test used a pseudo-terminal with six live-mode test sessions and a stand-in for terminal activation. A6 selected its own slot, two Focus presses picked A1 then A3, and the strip cleared stale and exited slots. The pseudo-terminal has no physical DTR line. USB enumeration, real HID reports, current draw and switch feel still need hardware.

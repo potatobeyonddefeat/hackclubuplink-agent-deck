@@ -37,7 +37,7 @@ The current lid and firmware use the 0.91″ Waveshare 14657. Its lit area is on
 
 ## Rev B controls
 
-Follow the [installation guide](Firmware/README.md#install) to load both the [XIAO runtime](production/firmware.uf2) and the [CIRCUITPY files](production/CIRCUITPY/). The [one-key prototype](Firmware/bench/README.md) has different wiring.
+Follow the [installation guide](Firmware/README.md#install) to load both the [XIAO runtime](production/firmware.uf2) and the [CIRCUITPY files](production/CIRCUITPY/).
 
 | Left | Centre | Right |
 | --- | --- | --- |
