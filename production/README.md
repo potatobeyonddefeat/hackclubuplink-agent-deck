@@ -1,6 +1,6 @@
 # Rev B build files
 
-These files go together. Look for four rows of three keys, two vertically stacked knobs and H5 beside the bottom row. Use the 0.91″ Waveshare 14657 with this lid. The [proposed 2.42″ version](../docs/assembly.md#larger-display) needs a different housing and firmware.
+These files go together. Check that the top two rows read A1–A3 and A4–A6 and that STOP is on SW10. Use the 0.91″ Waveshare 14657 with this lid. The [proposed 2.42″ version](../docs/assembly.md#larger-display) needs a different housing and firmware.
 
 | Destination | Files |
 | --- | --- |

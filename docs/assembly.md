@@ -4,7 +4,9 @@ Open [AgentDeck.step](../CAD/AgentDeck.step) in Fusion to see the assembled deck
 
 Use the Rev B tray, lid, plate and PCB together. The fourth row of switches occupies the old centre mounting point. H5 now sits just to the right of PROFILE. The two encoder shafts line up vertically between the plate and the faders.
 
-![Case and hardware separated along the assembly axis](exploded.png)
+![Exploded view with the 2.42″ display above the lid](exploded.png)
+
+The raised display and its base are a [preview](#larger-display). The parts below fit the 0.91″ screen. The kit includes blank white caps. For the finish shown here, use lightly engraved A1–A3 and A4–A6 caps on the first two rows and six charcoal 1u DSA caps on the bottom two.
 
 ## Parts to print
 
@@ -29,7 +31,7 @@ The lip has 0.30 mm of clearance per side. Try a short test print of one switch 
 
 ## Larger display
 
-The proposed [Waveshare 2.42″ OLED](https://www.waveshare.com/2.42inch-oled-module.htm) has a 55.01 × 27.49 mm active area and a 61.50 × 39.50 mm board. The flat strip between the rear edge and the key opening is only 28.1 mm deep. A raised housing angled toward the user could make room for the module while keeping the 140 × 120 mm footprint.
+The [Waveshare 2.42″ OLED](https://www.waveshare.com/2.42inch-oled-module.htm) has a 55.01 × 27.49 mm active area and a 61.50 × 39.50 mm board. The strip behind the keys is only 28.1 mm deep. In the [render](assembled.png), a 70 × 45 mm housing holds the display at 70° to the lid. That leaves the case footprint at 140 × 120 mm. The mount still needs fasteners and a cable route.
 
 Before changing the lid, check the top row at full travel, USB access, the three rear posts and space for the cable bend. The [SSD1309 module](https://www.waveshare.com/wiki/2.42inch_OLED_Module) ships in SPI mode. Check its I²C configuration, reset wiring and address against J1, then test a 128 × 64 driver and larger text. Keep the 0.91″ display for the current print files.
 

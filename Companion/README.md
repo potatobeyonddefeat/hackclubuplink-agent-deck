@@ -2,7 +2,7 @@
 
 Use Node.js 20 or newer. Run `npm ci` once in this directory, then `npm start`. Open [the live deck](http://127.0.0.1:4173) in a browser.
 
-The virtual deck follows the Rev B key layout. VOICE, FOCUS and PROFILE sit along the bottom. The upper knob previews live sessions and the lower knob scrolls the activity log. The browser enlarges the status display and labels the command keys for readability. See the [physical deck](../README.md#hardware) for the actual OLED and blank keycaps.
+The two light rows read A1–A3 and A4–A6. The dark rows hold NEW, STOP and REVIEW, then VOICE, FOCUS and PROFILE. The upper knob previews live sessions and the lower knob scrolls the activity log. The browser shows the [proposed 2.42″ display](../docs/assembly.md#larger-display) face-on. The current Rev B lid fits a 0.91″ OLED.
 
 ![Live view with four sample sessions, including two waiting and one stale](docs/live.png)
 
@@ -83,7 +83,7 @@ Start a fresh launcher after upgrading. Older terminals that post directly to `/
 
 ## Simulator
 
-![Four rows of keys with both knobs beside the faders](docs/simulator.png)
+![Simulator with the large display above two light rows of session keys and two dark rows of commands](docs/simulator.png)
 
 In Simulator, the upper dial adjusts the selected session’s effort. Switch to Live to use it for browsing.
 

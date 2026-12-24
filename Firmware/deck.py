@@ -2,8 +2,8 @@
 
 import json
 
-KEYS = ("A1", "A2", "NEW", "VOICE", "A3", "A4", "STOP", "FOCUS",
-        "A5", "A6", "REVIEW", "PROFILE", "BROWSE", "SCROLL")
+KEYS = ("A1", "A2", "A3", "VOICE", "A4", "A5", "A6", "FOCUS",
+        "NEW", "STOP", "REVIEW", "PROFILE", "BROWSE", "SCROLL")
 # Zero-based strip offsets by switch number. SW4, SW8 and SW12 form the bottom row.
 PIXELS = (2, 1, 0, 9, 3, 4, 5, 10, 8, 7, 6, 11)
 STATES = {

@@ -183,11 +183,11 @@ time { font: 12px/1.5 var(--mono); color: #858992 }
 .readouts { gap: 22px; font: 13px var(--mono) }
 .readouts span { gap: 9px }
 
-/* Top view of the 140 × 120 mm lid, measured from its rear left corner. */
+/* Show the raised display face-on, with 20 mm above the 140 × 120 mm lid. */
 .device {
   container-type: inline-size;
   isolation: isolate;
-  aspect-ratio: 140 / 120;
+  aspect-ratio: 1;
   width: 100%;
   position: relative;
   user-select: none;
@@ -196,6 +196,7 @@ time { font: 12px/1.5 var(--mono); color: #858992 }
 }
 .surface {
   --mm: calc(100cqw / 140);
+  --lid: calc(20 * var(--mm));
   position: absolute;
   inset: 0;
   pointer-events: none;
@@ -205,7 +206,7 @@ time { font: 12px/1.5 var(--mono); color: #858992 }
   content: "";
   position: absolute;
   z-index: -1;
-  inset: 1% .6% 0;
+  inset: 15% .6% 0;
   border-radius: 8% / 9%;
   box-shadow: 0 .85cqw .15cqw #252936, 0 1.35cqw .5cqw #20202c55, 0 3cqw 6cqw #1c202536;
 }
@@ -213,17 +214,17 @@ time { font: 12px/1.5 var(--mono); color: #858992 }
 .surface button:disabled, .surface label:has(input:disabled) { pointer-events: none }
 .display {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
+  gap: .75cqw;
   position: absolute;
-  top: calc(9 * var(--mm));
-  left: calc(10 * var(--mm));
-  width: calc(88 * var(--mm));
-  height: calc(16 * var(--mm));
-  background: repeating-linear-gradient(#ffffff03 0 1px, transparent 1px 3px), linear-gradient(#090c11, #101317);
-  border-radius: 1.3cqw;
-  box-shadow: 0 0 0 .45cqw #23262e, 0 .22cqw .35cqw .45cqw #ffffff40, inset 0 .5cqw 1cqw #0009;
-  padding: 0 3cqw;
+  top: calc(11.25 * var(--mm));
+  left: calc(31.5 * var(--mm));
+  width: calc(55 * var(--mm));
+  height: calc(27.5 * var(--mm));
+  background: repeating-linear-gradient(#ffffff03 0 1px, transparent 1px 3px);
+  padding: 1cqw;
   text-transform: uppercase;
   font: 500 2.22cqw var(--mono);
   color: #e9f4ff;
@@ -232,8 +233,9 @@ time { font: 12px/1.5 var(--mono); color: #858992 }
   white-space: pre;
 }
 .display b { font-size: 3cqw; font-weight: 500 }
-.display small { font-size: 1.87cqw; max-width: 22cqw; text-overflow: ellipsis; overflow: hidden }
-.display span { display: flex; align-items: center; gap: 1.1cqw }
+.display small { font-size: 2.1cqw }
+.display > * { max-width: 100%; text-overflow: ellipsis; overflow: hidden }
+.display span[data-state] { display: flex; align-items: center; gap: 1.1cqw; font-size: 3.75cqw }
 .display span[data-state]::before {
   content: "";
   width: .87cqw;
@@ -244,7 +246,7 @@ time { font: 12px/1.5 var(--mono); color: #858992 }
 }
 .keys {
   position: absolute;
-  top: calc(29.4 * var(--mm));
+  top: calc(var(--lid) + 29.4 * var(--mm));
   left: calc(20.95 * var(--mm));
   display: grid;
   grid-template-columns: repeat(3, calc(18.1 * var(--mm)));
@@ -277,7 +279,7 @@ time { font: 12px/1.5 var(--mono); color: #858992 }
   text-shadow: 0 1px 1px #ffffff80;
 }
 .key[data-state] .cap {
-  color: #17212cd6;
+  color: #17212cab;
   background: radial-gradient(ellipse at 50% 88%, rgb(var(--glow) / .86), transparent 72%),
     linear-gradient(rgb(var(--glow) / .37), rgb(var(--glow) / .46));
   box-shadow: inset 0 0 1.4cqw rgb(var(--glow) / .45), inset 0 1px 1px #fff9;
@@ -297,7 +299,7 @@ time { font: 12px/1.5 var(--mono); color: #858992 }
   --y: 48;
   position: absolute;
   left: calc(82.6 * var(--mm));
-  top: calc((var(--y) - 8.4) * var(--mm));
+  top: calc(var(--lid) + (var(--y) - 8.4) * var(--mm));
   width: calc(16.8 * var(--mm));
   height: calc(16.8 * var(--mm));
   border-radius: 50%;
@@ -308,7 +310,7 @@ time { font: 12px/1.5 var(--mono); color: #858992 }
   width: 100%;
   height: 100%;
   border-radius: inherit;
-  background: url(/agent-deck.png) calc(-82.6 * var(--mm)) calc((8.4 - var(--y)) * var(--mm)) / 100cqw auto;
+  background: url(/agent-deck.png) calc(-82.6 * var(--mm)) calc((8.4 - var(--y)) * var(--mm) - var(--lid)) / 100cqw auto;
   transform: rotate(var(--angle, 0deg));
   transition: transform .12s;
 }
@@ -343,7 +345,7 @@ time { font: 12px/1.5 var(--mono); color: #858992 }
 .dial:active { cursor: grabbing }
 .fader {
   position: absolute;
-  top: calc(32.9 * var(--mm));
+  top: calc(var(--lid) + 32.9 * var(--mm));
   left: calc(108.7 * var(--mm));
   width: calc(12.6 * var(--mm));
   height: calc(70.2 * var(--mm));
@@ -460,10 +462,14 @@ li { display: flex; gap: 12px; padding: 12px 0; font-size: 14px; border-top: 1px
 #details { overflow-wrap: anywhere }
 #remove { font-size: 14px; height: 42px; width: 100%; color: #c53540 }
 
+@media (min-width: 921px) {
+  .device { max-width: max(440px, 100svh - 240px); justify-self: center }
+}
 @media (min-width: 921px) and (max-height: 790px) {
   header { height: 68px }
   footer { height: 50px }
   main { padding-block: 34px }
+  .device { max-width: max(440px, 100svh - 186px) }
   .workspace { width: min(100%, 1080px) }
   .panel { padding-block: 20px }
   .session { height: 63px }

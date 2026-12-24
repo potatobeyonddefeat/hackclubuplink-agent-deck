@@ -4,13 +4,15 @@ Agent Deck is a USB control surface for managing coding sessions on a Mac. Six k
 
 [Fusion assembly](CAD/AgentDeck.step) · [Print and build](docs/assembly.md) · [Parts list](PCB/BOM.csv) · [Production files](production/) · [Companion](Companion/README.md)
 
-[![Complete deck with twelve keys, clickable dials and two faders](docs/assembled.png)](CAD/AgentDeck.step)
+[![Agent Deck with a tilted 2.42″ display, six engraved session keys and six charcoal command keys](docs/assembled.png)](docs/assembly.md#larger-display)
+
+The renders and simulator preview the [raised 2.42″ OLED](docs/assembly.md#larger-display). **Use the 0.91″ Waveshare 14657 with the current Fusion model, print files and firmware.**
 
 ## Hardware
 
-Rev B puts the twelve keys in four rows of three. The two clickable knobs sit between the keys and faders. A 99 × 99 mm two-layer board sits on six posts inside the 140 × 120 mm [printed case](docs/assembly.md). The USB-C socket faces the rear.
+Rev B puts the six session keys in the top two rows and the six commands below them. The two clickable knobs sit between the keys and faders. A 99 × 99 mm two-layer board sits on six posts inside the 140 × 120 mm [printed case](docs/assembly.md). The USB-C socket faces the rear.
 
-| PCB and switch plate in the tray | How the case fits together |
+| Rev B board in the tray | Exploded view with the proposed display |
 | --- | --- |
 | [![Inside the Fusion assembly with the lid and caps removed](docs/inside.png)](CAD/AgentDeck.step) | [![Lid, plate, circuit board and tray](docs/exploded.png)](docs/assembly.md) |
 
@@ -33,7 +35,7 @@ The [full BOM](PCB/BOM.csv) lists values, packages and spares. **The kit OLED an
 
 ### Display plans
 
-The current lid and firmware use the 0.91″ Waveshare 14657. Its lit area is only 22.38 × 5.58 mm. For easier reading at desk height, the next display to try is a [2.42″ Waveshare OLED](https://www.waveshare.com/2.42inch-oled-module.htm) tilted toward the user above the keys. It has about twelve times the lit area. The [larger display](docs/assembly.md#larger-display) needs a new mount and driver before it can go into the build.
+The 0.91″ screen lights up just 22.38 × 5.58 mm. The [2.42″ Waveshare OLED](https://www.waveshare.com/2.42inch-oled-module.htm) in the preview has about twelve times that area. It needs a separate mount and a 128 × 64 driver.
 
 ## Rev B controls
 
@@ -41,10 +43,12 @@ Follow the [installation guide](Firmware/README.md#install) to load both the [XI
 
 | Left | Centre | Right |
 | --- | --- | --- |
-| A1 | A2 | NEW · Command-N |
-| A3 | A4 | STOP · hold 0.8 s for Control-C |
-| A5 | A6 | REVIEW · session counts |
+| A1 | A2 | A3 |
+| A4 | A5 | A6 |
+| NEW · Command-N | STOP · hold 0.8 s for Control-C | REVIEW · session counts |
 | VOICE · hold F18 | FOCUS · next waiting session | PROFILE · filter Focus by provider |
+
+The kit comes with blank white caps. To match the render, use light caps with faint A1–A6 engravings on top and six charcoal DSA caps below.
 
 Press A1–A6 to focus a live session. Turn the upper dial to preview a project and its state on the OLED, then click to bring its tab forward. The lower dial scrolls. Click it to switch between lines and pages. The faders send relative volume and brightness changes on supported hosts.
 
@@ -52,7 +56,7 @@ Press A1–A6 to focus a live session. Turn the upper dial to preview a project 
 
 ## Companion
 
-The [companion](Companion/README.md) tracks Claude Code and Codex sessions started through its launchers. Both share the same attention queue. Questions and approvals stay in the terminal. The browser view below uses sample sessions, a wider status display and labeled keys.
+The [companion](Companion/README.md) tracks Claude Code and Codex sessions started through its launchers. Both share the same attention queue. Questions and approvals stay in the terminal. The browser view below uses sample sessions.
 
 [![Virtual deck with four sample sessions and two waiting for input](Companion/docs/live.png)](Companion/README.md)
 

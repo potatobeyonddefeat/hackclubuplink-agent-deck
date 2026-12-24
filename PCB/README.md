@@ -43,13 +43,13 @@ Use pull-ups for both quadrature pairs. The encoder commons, switch returns and 
 
 ### Key and LED order
 
-Read from the USB edge toward the front. Each cell gives the switch, label, expander pin and LED. D1 sits under NEW. Data runs right to left across the first row and reverses direction on each following row. D12 sits under PROFILE.
+Read from the USB edge toward the front. Each cell gives the switch, label, expander pin and LED. D1 sits under A3. Data runs right to left across the first row and reverses direction on each following row. D12 sits under PROFILE.
 
 | Left | Centre | Right |
 | --- | --- | --- |
-| SW1 · A1 · GPB0 · D3 | SW2 · A2 · GPB1 · D2 | SW3 · NEW · GPB2 · D1 |
-| SW5 · A3 · GPB4 · D4 | SW6 · A4 · GPB5 · D5 | SW7 · STOP · GPA0 · D6 |
-| SW9 · A5 · GPA2 · D9 | SW10 · A6 · GPA3 · D8 | SW11 · REVIEW · GPA4 · D7 |
+| SW1 · A1 · GPB0 · D3 | SW2 · A2 · GPB1 · D2 | SW3 · A3 · GPB2 · D1 |
+| SW5 · A4 · GPB4 · D4 | SW6 · A5 · GPB5 · D5 | SW7 · A6 · GPA0 · D6 |
+| SW9 · NEW · GPA2 · D9 | SW10 · STOP · GPA3 · D8 | SW11 · REVIEW · GPA4 · D7 |
 | SW4 · VOICE · GPB3 · D10 | SW8 · FOCUS · GPA1 · D11 | SW12 · PROFILE · GPA5 · D12 |
 
 The upper encoder (E1) clicks on GPB6 and the lower one (E2) on GPA6. Poll bits 0–6 on each bank and enable the internal pull-ups. A press reads low. Leave GPA7 and GPB7 unconnected per the [MCP23017 data sheet](https://ww1.microchip.com/downloads/aemDocuments/documents/APID/ProductDocuments/DataSheets/MCP23017-Data-Sheet-DS20001952.pdf). Debounce the switches in firmware.

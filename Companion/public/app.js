@@ -338,9 +338,9 @@ function bindHint(control, label) {
 }
 
 const keyRows = [
-  ['A1', 'A2', 'new-session'],
-  ['A3', 'A4', 'stop'],
-  ['A5', 'A6', 'review'],
+  ['A1', 'A2', 'A3'],
+  ['A4', 'A5', 'A6'],
+  ['new-session', 'stop', 'review'],
   ['mic', 'focus', 'profile'],
 ]
 

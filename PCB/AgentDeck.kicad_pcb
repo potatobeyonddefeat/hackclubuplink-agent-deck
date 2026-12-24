@@ -2448,7 +2448,7 @@
 				)
 			)
 		)
-		(property "Value" "NEW"
+		(property "Value" "A3"
 			(at -2.54 12.954 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -4029,7 +4029,7 @@
 				)
 			)
 		)
-		(property "Value" "A3"
+		(property "Value" "A4"
 			(at -2.54 12.954 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -4752,7 +4752,7 @@
 				)
 			)
 		)
-		(property "Value" "A4"
+		(property "Value" "A5"
 			(at -2.54 12.954 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -5298,7 +5298,7 @@
 				)
 			)
 		)
-		(property "Value" "STOP"
+		(property "Value" "A6"
 			(at -2.54 12.954 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -5939,7 +5939,7 @@
 				)
 			)
 		)
-		(property "Value" "A6"
+		(property "Value" "STOP"
 			(at -2.54 12.954 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -7466,7 +7466,7 @@
 				)
 			)
 		)
-		(property "Value" "A5"
+		(property "Value" "NEW"
 			(at -2.54 12.954 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -13696,7 +13696,7 @@
 			)
 		)
 	)
-	(gr_text "A3"
+	(gr_text "A4"
 		(at 120 112.57 0)
 		(layer "F.SilkS")
 		(uuid "751687e7-fa96-4639-b35d-91720a2fa1d1")
@@ -13707,7 +13707,7 @@
 			)
 		)
 	)
-	(gr_text "A5"
+	(gr_text "NEW"
 		(at 120 131.62 0)
 		(layer "F.SilkS")
 		(uuid "2ef0851c-0c28-4d69-8a61-2a534146623b")
@@ -13751,7 +13751,7 @@
 			)
 		)
 	)
-	(gr_text "A4"
+	(gr_text "A5"
 		(at 139.05 112.57 0)
 		(layer "F.SilkS")
 		(uuid "e42df7a2-cefe-43db-a93d-88e6068c2a53")
@@ -13762,7 +13762,7 @@
 			)
 		)
 	)
-	(gr_text "A6"
+	(gr_text "STOP"
 		(at 139.05 131.62 0)
 		(layer "F.SilkS")
 		(uuid "75a96533-be93-4a98-8e5e-e4df93852305")
@@ -13784,7 +13784,7 @@
 			)
 		)
 	)
-	(gr_text "NEW"
+	(gr_text "A3"
 		(at 158.1 93.52 0)
 		(layer "F.SilkS")
 		(uuid "db0dbaf0-13ff-4f78-9a6b-d7cf8b4b96d0")
@@ -13795,7 +13795,7 @@
 			)
 		)
 	)
-	(gr_text "STOP"
+	(gr_text "A6"
 		(at 158.1 112.57 0)
 		(layer "F.SilkS")
 		(uuid "47b3ff52-a5bf-4e04-8bd0-f69cf9f21412")
