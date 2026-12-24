@@ -83,4 +83,6 @@ The [companion](Companion/README.md) tracks Claude Code and Codex sessions start
 - [Claude Code hooks](https://code.claude.com/docs/en/hooks)
 - [Codex app-server overview](https://developers.openai.com/blog/codex-as-a-platform)
 
-Agent Deck is an independent student project for Hack Club Uplink.
+
+Disclosure:
+AI assistance was used in order to generate tests, simulations, and the README/other Documentation files.
