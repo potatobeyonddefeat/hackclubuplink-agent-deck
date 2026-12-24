@@ -1,6 +1,8 @@
-# Building the Rev A case
+# Building the Rev B case
 
 Open [AgentDeck.step](../CAD/AgentDeck.step) in Fusion to see the assembled deck. The printed shell measures 140 × 120 × 28.8 mm. The assembled height at the knobs is 43.3 mm. The six M3 screws go in from underneath.
+
+Use the Rev B tray, lid, plate and PCB together. The fourth row of switches occupies the old centre mounting point. H5 now sits just to the right of PROFILE. The two encoder shafts line up vertically between the plate and the faders.
 
 ![Case and hardware separated along the assembly axis](exploded.png)
 
@@ -25,6 +27,12 @@ The lip has 0.30 mm of clearance per side. Try a short test print of one switch 
 - **Wire the display by signal name.** With USB at the rear, J1 reads GND, VCC, SCL, SDA from left to right. The Waveshare pads read VCC, GND, SDA, SCL in the drawing. Connect J1 pins 1, 2, 3, 4 to those positions 2, 1, 4, 3 respectively. Check continuity with USB unplugged. Use 3.3 V. The kit display can substitute only after verifying its dimensions, address, driver and orientation.
 - Use flexible leads at J1–J3. The vertical headers in the reference STEP indicate pad positions. Tall plug housings would hit the lid. Solder the leads directly to the board, strain-relieve them and route the display wires around the rear of the XIAO. Check pin 2 on each fader connector goes to the wiper. Wire the end reached at the top to 3.3 V.
 
+## Larger display
+
+The proposed [Waveshare 2.42″ OLED](https://www.waveshare.com/2.42inch-oled-module.htm) has a 55.01 × 27.49 mm active area and a 61.50 × 39.50 mm board. The flat strip between the rear edge and the key opening is only 28.1 mm deep. A raised housing angled toward the user could make room for the module while keeping the 140 × 120 mm footprint.
+
+Before changing the lid, check the top row at full travel, USB access, the three rear posts and space for the cable bend. The [SSD1309 module](https://www.waveshare.com/wiki/2.42inch_OLED_Module) ships in SPI mode. Check its I²C configuration, reset wiring and address against J1, then test a 128 × 64 driver and larger text. Keep the 0.91″ display for the current print files.
+
 ## Assembly order
 
 1. Fit the surface-mount parts and reverse LEDs. Check one switch against its LED and plate opening before soldering the row. The LED lens points toward the keycap.
@@ -35,6 +43,6 @@ The lip has 0.30 mm of clearance per side. Try a short test print of one switch 
 
 ## Rebuilding the model
 
-With CadQuery 2.8 and Arial available, run `python tools/enclosure.py` from the repository root, then `python tools/check_fit.py`. The first command generates the individual parts and a temporary panel model. In Fusion's Scripts and Add-Ins dialog, choose the [RevAAssembly folder](../tools/RevAAssembly) and run it. The script creates a fresh design, imports the KiCad board, tray, plate, lid and panel, then exports the STEP and viewport capture to `tools/build/`. Inspect the result before replacing the released assembly.
+With CadQuery 2.8 and Arial available, run `python tools/enclosure.py` from the repository root, then `python tools/check_fit.py`. The first command generates the individual parts and a temporary panel model. In Fusion's Scripts and Add-Ins dialog, choose the [DeckAssembly folder](../tools/DeckAssembly) and run it. The script creates a fresh design, imports the KiCad board, tray, plate, lid and panel, then exports the STEP and viewport capture to `tools/build/`. Inspect the result before replacing the released assembly.
 
 The [fit check](../tools/check_fit.py) compares the exported solids, a maximum-size LED body at each window, six post paths, full key and fader sweeps, knob depression and a 14 × 7 mm USB plug. The Fusion export reimported with 359 valid solids. These checks cover nominal geometry. Wire routing, adhesive, solder joints, insert displacement and print shrinkage still need a physical build.

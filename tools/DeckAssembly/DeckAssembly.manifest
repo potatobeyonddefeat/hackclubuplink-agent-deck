@@ -2,7 +2,7 @@
     "autodeskProduct": "Fusion360",
     "type": "script",
     "author": "Jasper Dragoo",
-    "description": { "": "Assemble the Rev A board, printed parts and panel hardware." },
+    "description": { "": "Assemble the board, printed parts and panel hardware." },
     "supportedOS": "windows|mac",
     "version": "1.0.0"
 }

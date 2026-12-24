@@ -1,4 +1,4 @@
-"""Rev A mechanical parts. Dimensions in mm from the PCB's rear left corner."""
+"""Rev B mechanical parts. Dimensions in mm from the PCB's rear left corner."""
 
 from pathlib import Path
 import math
@@ -8,10 +8,12 @@ ROOT = Path(__file__).resolve().parents[1]
 PARTS = ROOT / "production"
 WORK = ROOT / "tools" / "build"
 CENTRE = (60, 52)
-MOUNTS = [(x, y) for x in (4.5, 44, 94.5) for y in (4.5, 94.5)]
-KEYS = [(13.5 + 19.05 * col, 31.6 + 19.05 * row)
-        for row in range(3) for col in range(4)]
-DIALS = [(23, 88.5), (61.1, 88.5)]
+MOUNTS = [(4.5, 4.5), (44, 4.5), (94.5, 4.5),
+          (4.5, 94.5), (74.5, 94.5), (94.5, 94.5)]
+KEY_X = (20, 39.05, 58.1)
+KEY_Y = (30.45, 49.5, 68.55, 87.6)
+KEYS = [(x, y) for y in KEY_Y for x in KEY_X]
+DIALS = [(81, 40), (81, 78.1)]
 SLIDERS = (105, 121)
 OLED = (68.5, 9.5)
 SEAM = 2.4
@@ -53,10 +55,17 @@ def tray():
     return base
 
 
+def key_field(z, margin, height, radius):
+    width = KEY_X[-1] - KEY_X[0]
+    depth = KEY_Y[-1] - KEY_Y[0]
+    return box(KEY_X[0] + width / 2, KEY_Y[0] + depth / 2, z,
+               width + 2 * margin, depth + 2 * margin, height, radius)
+
+
 def lid():
     top = shell(0, SEAM, FACE - SEAM).faces(">Z").edges().chamfer(1.5)
     top = top.cut(shell(2.4, SEAM - 1, ROOF - SEAM + 1)).cut(usb())
-    top = top.cut(box(42.075, 50.65, 12, 77.8, 58.8, 5, 3))
+    top = top.cut(key_field(12, 10.35, 5, 3))
     for x, y in MOUNTS:
         # Inserts enter the bottom of the posts. Leave a blind relief for the screw.
         post = cylinder(x, y, 1.6, 8, ROOF - 1.6)
@@ -78,7 +87,9 @@ def lid():
             length = 2.8 if i % 5 == 0 else 1.45
             top = top.cut(box(x - 3 - length / 2, 30 + i * 6, FACE - .4,
                               length, .6, 1, .2))
-    for text, x, y, size in (("AGENT DECK", 21, 9.5, 4.4), ("VOL", 105, 17, 3.4),
+    for text, x, y, size in (("AGENT DECK", 21, 9.5, 4.4),
+                             ("BROWSE", 81, 53, 2.4), ("SCROLL", 81, 91.1, 2.4),
+                             ("VOL", 105, 17, 3.4),
                              ("BRT", 121, 17, 3.4)):
         letters = cq.Workplane("XY", origin=(x, -y, FACE - .45)).text(
             text, size, 1, font="Arial", kind="bold", combine=False)
@@ -88,7 +99,7 @@ def lid():
 
 def switch_plate():
     # MX flange underside at 5 mm above the top of the board.
-    plate = box(42.075, 50.65, 5.095, 75.6, 56.6, 1.5, 2)
+    plate = key_field(5.095, 9.25, 1.5, 2)
     for x, y in KEYS:
         plate = plate.cut(box(x, y, 4, 14.2, 14.2, 4))
     return plate
@@ -179,7 +190,7 @@ def build():
     PARTS.mkdir(exist_ok=True)
     board = cq.importers.importStep(str(ROOT / "PCB" / "AgentDeck.step")).val()
     assembly = cq.Assembly(name="Agent Deck")
-    assembly.add(board, name="Rev A PCB", color=cq.Color("254d46"))
+    assembly.add(board, name="Rev B PCB", color=cq.Color("254d46"))
     panel = cq.Assembly(name="Panel")
     pieces = {"Tray": tray(), "Lid": lid(), "SwitchPlate": switch_plate(),
               "Knob": knob(), "SliderCap": slider_cap()}
