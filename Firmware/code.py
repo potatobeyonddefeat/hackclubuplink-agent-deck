@@ -1,4 +1,4 @@
-"""Agent Deck Rev A, XIAO RP2040."""
+"""Agent Deck Rev B, XIAO RP2040."""
 
 import time
 
@@ -165,7 +165,7 @@ class Controls:
         if self.voice:
             return ("Voice", "F18 held", "Release to end")
         if self.host.last is None:
-            return ("Agent Deck", "USB offline", self.message if now < self.until else "Rev A")
+            return ("Agent Deck", "USB offline", self.message if now < self.until else "Rev B")
         hint = self.message if now < self.until else "View " + host.profile
         if self.review:
             count = sum(s["state"] == "waiting" for s in host.sessions.values())

@@ -53,16 +53,22 @@ class BoardTests(unittest.TestCase):
         self.assertEqual(events, [("A1", True), ("A1", False)])
 
     def test_led_wiring_and_limit(self):
-        for slot, led in zip(("A1", "A2", "A3", "A4", "A5", "A6"), (4, 3, 5, 6, 12, 11)):
-            data = deck.pixels({slot: {"state": "running"}}, None, 0)
-            self.assertEqual(data[3 * led - 3:3 * led], bytes([12, 0, 45]))
+        # Walk the PCB from D1 to D12. Row direction alternates at each edge.
+        strip = ("NEW", "A2", "A1", "A3", "A4", "STOP",
+                 "REVIEW", "A6", "A5", "VOICE", "FOCUS", "PROFILE")
+        for i, key in enumerate(strip):
+            data = deck.pixels({key: {"state": "running"}}, None, 1 << deck.KEYS.index(key))
+            expected = bytes([12, 0, 45]) if key.startswith("A") else bytes([12, 12, 12])
+            self.assertEqual(data[3 * i:3 * i + 3], expected, key)
         for state in deck.STATES:
             sessions, current, _ = deck.frame(snapshot(state))
             buf = deck.pixels(sessions, current, 0xffff)
             self.assertEqual(len(buf), 36)
             self.assertLessEqual(sum(buf), 384)
             if state == "stale":
-                self.assertEqual(buf[9:12], bytes(3))
+                for i, key in enumerate(strip):
+                    if key.startswith("A"):
+                        self.assertEqual(buf[3 * i:3 * i + 3], bytes(3))
 
     def test_strip_check_walks_each_pixel_and_finishes_dark(self):
         frames = []

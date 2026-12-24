@@ -8,7 +8,7 @@ J1 display,Waveshare 14657,0.91 inch 128 x 32 SSD1306 I2C 36 x 12.5 mm,1,0,Self-
 H1-H6 screws,M3 x 16 mm,Machine screws,6,6,Kit,For the case. Verify length against assembled stack
 H1-H6 inserts,M3 heat-set insert,5 mm OD x 4 mm long,6,6,Kit,For the case. Measure the inserts before sizing bosses
 Spare,1N4148,Through-hole diode,0,20,Kit,All 20 spare. Each switch has a dedicated input
-Board,Agent Deck Rev A,99 x 99 mm two-layer FR-4 1.6 mm,1,0,Fabricate,Use AgentDeck-Gerbers.zip
+Board,Agent Deck Rev B,99 x 99 mm two-layer FR-4 1.6 mm,1,0,Fabricate,Use production/gerbers.zip
 U1 headers,Pin header,1 x 7 straight male 2.54 mm,2,0,Self-source,Check for loose strips in the XIAO package first
 U2,MCP23017-E/SO,SOIC-28W 7.5 x 17.9 mm pitch 1.27 mm,1,0,Self-source,3.3 V I2C expander
 U3,SN74AHCT1G125DBVR,SOT-23-5,1,0,Self-source,5 V LED data buffer

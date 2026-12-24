@@ -1,6 +1,10 @@
-# Rev A firmware
+# Rev B firmware
 
-The [Rev A board](../PCB/README.md) runs CircuitPython on a Seeed XIAO RP2040. It uses a 128 × 32 SSD1306, an MCP23017, two quadrature encoders, two analogue faders and a single chain of twelve reverse-mounted LEDs. The [one-key bench version](bench/README.md) uses different wiring. Keep it off Rev A.
+The [Rev B board](../PCB/README.md) runs CircuitPython on a Seeed XIAO RP2040. It uses a 128 × 32 SSD1306, an MCP23017, two quadrature encoders, two analogue faders and a single chain of twelve reverse-mounted LEDs. The [one-key bench version](bench/README.md) uses different wiring. Keep it off Rev B.
+
+Look for REV B on the board. The six session keys occupy the two left columns of the first three rows. VOICE, FOCUS and PROFILE run across the bottom. The switch numbers are unchanged from Rev A, but the [LED order](../PCB/README.md#key-and-led-order) is different.
+
+The released display driver targets the 0.91″ Waveshare 14657. The [larger display proposal](../docs/assembly.md#larger-display) calls for an SSD1309 and a 128 × 64 layout.
 
 ## Install
 
@@ -27,18 +31,18 @@ Open [the live deck](http://127.0.0.1:4173) and [start a session](../Companion/R
 | FOCUS | Cycle through waiting sessions in the current provider filter. |
 | REVIEW | Toggle the OLED between the current preview and session counts. |
 | PROFILE | Cycle All, Claude Code and Codex for the attention queue. |
-| Left dial | Turn to preview a session and click to focus it. |
-| Right dial | Turn to scroll. Click to switch between wheel and Page Up/Down. |
+| Upper dial | Turn to preview a session and click to focus it. |
+| Lower dial | Turn to scroll. Click to switch between wheel and Page Up/Down. |
 | VOL and BRT | Relative USB volume and display brightness steps. Host support varies. |
 
-The keyboard, scroll wheel and media controls work without a running companion. They go to the host directly. **Select the intended terminal before using STOP.** The left dial previews without changing focus. The effort label on the board is reserved for a future provider control. Nothing on the deck answers a permission prompt.
+The keyboard, scroll wheel and media controls work without a running companion. They go to the host directly. **Select the intended terminal before using STOP.** The upper dial previews without changing focus. Nothing on the deck answers a permission prompt.
 
 Both faders must be wired before use. They take the first reading as their starting position, then send relative changes with filtering and hysteresis. An unconnected ADC can float. A long sweep spans 16 steps. Keep the OLED socket toward the faders and match the [cable wiring](../docs/assembly.md#panel-hardware) by signal name.
 
 ## Board checks
 
 - Hold REVIEW (SW11) while resetting the XIAO for a six-second strip test. One dim green pixel travels from D1 to D12 in [wiring order](../PCB/README.md#key-and-led-order), then the strip goes dark and normal operation starts. This works without the companion.
-- The expander is at `0x20`. Both banks use bits 0–6 with internal pull-ups. GPIOB reads SW1–6 and the left click. GPIOA reads SW7–12 and the right click. The debounce period is 20 ms. **Check U2** indicates an I²C read fault.
+- The expander is at `0x20`. Both banks use bits 0–6 with internal pull-ups. GPIOB reads SW1–6 and the upper click. GPIOA reads SW7–12 and the lower click. The debounce period is 20 ms. **Check U2** indicates an I²C read fault.
 - The display is at `0x3C` on D4/D5. The firmware retries a missing display. Both encoders start at four transitions per detent. Check direction and count on the actual EC11E variants.
 - D8 starts with the strip dark. Idle is dim green, running blue, waiting amber, completed green, failed red and a possible menu purple. Stale and empty keys stay dark. Strip output is GRB. The sum of the 36 channel values is capped at 384 out of 9180. This software limit needs a USB current measurement on the assembled board.
 - Press each session key with a different slot previewed. Verify FOCUS alternates between two waiting sessions. Unplug the host or stop the companion. All twelve LEDs should go dark within three seconds of the last valid frame.

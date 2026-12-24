@@ -1,10 +1,11 @@
-"""Panel order follows SW1 through SW12, then the two encoder switches."""
+"""Inputs follow SW1 through SW12, then the upper and lower encoder clicks."""
 
 import json
 
 KEYS = ("A1", "A2", "NEW", "VOICE", "A3", "A4", "STOP", "FOCUS",
         "A5", "A6", "REVIEW", "PROFILE", "BROWSE", "SCROLL")
-PIXELS = (3, 2, 1, 0, 4, 5, 6, 7, 11, 10, 9, 8)
+# Zero-based strip offsets by switch number. SW4, SW8 and SW12 form the bottom row.
+PIXELS = (2, 1, 0, 9, 3, 4, 5, 10, 8, 7, 6, 11)
 STATES = {
     "idle": (0, 7, 2), "running": (0, 12, 45), "completed": (0, 38, 6),
     "waiting": (46, 16, 0), "failed": (42, 0, 0), "menu": (24, 0, 30),
