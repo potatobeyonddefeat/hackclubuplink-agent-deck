@@ -53,6 +53,10 @@ def check():
                 compare("Post", post, s)
     for x, y in DIALS:
         compare("Knob down", lid, cylinder(x, y, 16.6, 16.8, 12).val())
+        for offset in (-5.6, 5.6):
+            slot = (cq.Workplane("XY", origin=(x, -y + offset, -1))
+                    .slot2D(3.3, 1.6).extrude(4).val())
+            compare("EC11E mounting slot", core, slot)
     for x in SLIDERS:
         compare("CP sweep", lid, box(x, 60, ROOF, 1.8, 66.6, 15).val())
     compare("USB plug", lid, box(62, -6.45, 3.5, 14, 10, 7).val())
@@ -61,7 +65,7 @@ def check():
     print("No overlaps between printed parts, panel hardware and board.")
     print("12 max-size LEDs clear. Nominal R0.5 corner gap at max body",
           round(.5 - hypot(.3, .1), 3), "mm")
-    print("Six M3 paths, posts, key travel, encoder presses, fader slots and USB opening clear.")
+    print("Six M3 paths, posts, key travel, four EC11E slots, encoder presses, fader slots and USB opening clear.")
 
 
 if __name__ == "__main__":

@@ -83,12 +83,14 @@ The [fabrication ZIP](../production/gerbers.zip) contains nine Gerber X2 plots, 
 | Minimum copper spacing / edge clearance | 0.20 / 0.30 |
 | Through vias | Ø0.65 pad, Ø0.30 drill |
 | LED milling | 3.70 × 3.70, R0.50 corners, 0.35 pad-to-edge clearance |
-| Plated encoder slots | 2.8 × 1.5 |
+| Plated encoder slots | 3.30 × 1.60, rounded ends, 3.90 × 2.20 copper pads |
 | Drill counts | 161 plated including 4 slots, 42 unplated |
 
 The MINI-E leads span 5.86 mm. Each 1.4 × 0.82 pad starts 2.20 mm from the centre, giving 0.73 mm nominal lead overlap. Pad 1 is VDD, 2 is data out, 3 is ground and 4 is data in. The lens faces the switches. The 3.70 mm opening leaves 0.184 mm at the rounded corners around a centred 3.30 × 2.90 mm maximum body before milling tolerances. The MX footprint uses KiCad's SW_Cherry_MX_1.00u_PCB with the bottom silk line removed to clear this opening. Its holes and pads are unchanged.
 
-Confirm the board house can mill the R0.50 internal corners and route the plated slots. Check the actual kit footprint and switch light window before placing an order.
+The [kit drawing](https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/6727/alps_alps-s-a0008379064-1-1733314-1-13.pdf#page=3) shows 2.6 × 1.5 rectangular openings for the vertical EC11E with a push switch. [JLCPCB](https://jlcpcb.com/help/article/instructions-for-ordering) requires rounded slots at least twice as long as they are wide. The [local footprint](Deck.pretty/EC11E_Switch.kicad_mod) retains the KiCad tab centres. Each slot has a 1.70 mm cutter path and a 1.60 mm tool, giving 3.30 mm overall and 0.30 mm nominal copper on every side. All four tabs connect to ground.
+
+The [plated slot tolerance](https://jlcpcb.com/capabilities/pcb-capabilities) of +0.13/−0.08 mm gives a minimum width of 1.52 mm. The reference STEP tabs measure 2.4 × 0.4 mm. Check a kit encoder against the [fit sheet](docs/board-fit.pdf) when it arrives. Confirm the tab pitch, end clearance, LED milling tolerance and switch light window before ordering.
 
 [![Front copper in red and rear copper in blue with the ground fills hidden](docs/routing.png)](docs/routing.png)
 
@@ -96,7 +98,7 @@ The routing view hides the ground fills. Both copper layers in the fabrication f
 
 ### Recheck after changes
 
-Open the project with KiCad 10 and the standard footprint libraries installed. The project includes its own symbols and three project footprints under `Deck.pretty`. Save the schematic and refill the board zones before plotting. From this directory run
+Open the project with KiCad 10 and the standard footprint libraries installed. The project includes its own symbols and four project footprints under `Deck.pretty`. Save the schematic and refill the board zones before plotting. From this directory run
 
 ```sh
 kicad-cli sch erc --severity-all --exit-code-violations -o checks/erc.txt AgentDeck.kicad_sch

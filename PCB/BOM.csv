@@ -2,7 +2,7 @@ References,Part,Specification,Qty used,Kit qty,Source,Notes
 U1,Seeed Studio XIAO RP2040,Unsoldered USB-C module,1,1,Kit,Mount on two straight 7-pin strips
 SW1-SW12,MX-style switch,Through-hole 1u with LED window,12,16,Kit,4 spare
 SW1-SW12 caps,White blank DSA,1u MX stem,12,16,Kit,4 spare. Optional finish uses six engraved light caps and six separately sourced charcoal caps
-E1 E2,EC11E with push switch,Vertical 5-pin plus 2 mounting tabs,2,2,Kit,Check shaft length and profile before choosing knobs
+E1 E2,EC11E with push switch,Vertical 5-pin plus 2 mounting tabs,2,2,Kit,Check tabs against 3.30 x 1.60 mm plated slots and measure the shaft before fitting knobs
 D1-D12,SK6812 MINI-E,Reverse mount 3.2 x 2.8 mm,12,16,Kit,4 spare
 J1 display,Waveshare 14657,0.91 inch 128 x 32 SSD1306 I2C 36 x 12.5 mm,1,0,Self-source,Wire by name. VCC GND SDA SCL on module
 H1-H6 screws,M3 x 16 mm,Machine screws,6,6,Kit,For the case. Verify length against assembled stack
