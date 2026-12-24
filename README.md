@@ -4,11 +4,11 @@ Agent Deck is a USB control surface for managing coding sessions on a Mac. Six k
 
 [Rev B assembly](CAD/AgentDeck.step) · [Print and build](docs/assembly.md) · [Parts list](PCB/BOM.csv) · [Production files](production/) · [Companion](Companion/README.md)
 
-[![Rev B with a 0.91″ OLED, six session keys and six command keys](docs/assembled.png)](CAD/AgentDeck.step)
+[![Rev B with a flush 2.23″ OLED, six session keys and six command keys](docs/assembled.png)](CAD/AgentDeck.step)
 
-**Build Rev B with the 0.91″ Waveshare 14657.** The assembly, print files and firmware use its 128 × 32 SSD1306. The two-tone caps shown here are optional.
+**Rev B uses the [Waveshare Pico-OLED-2.23](https://www.waveshare.com/pico-oled-2.23.htm).** Its 55.02 × 13.10 mm lit area is about 5.8 times the size of the original display. Both show 128 × 32 pixels. The render shows a sample session drawn with the released SSD1305 driver. The two-tone caps are optional.
 
-The board has passed the digital checks. Physical fit and the [100 mA USB power budget](Firmware/README.md#usb-power) still need verification on the first build.
+The first build still needs a physical fit check and [USB current measurements](Firmware/README.md#usb-power). The display, controller and dimmed LEDs add up to about 87 mA on paper. The whole deck declares 100 mA.
 
 ## Hardware
 
@@ -16,7 +16,7 @@ Rev B puts the six session keys in the top two rows and the six commands below t
 
 | Rev B board in the tray | Rev B case and panel hardware |
 | --- | --- |
-| [![Inside the Fusion assembly with the lid and caps removed](docs/inside.png)](CAD/AgentDeck.step) | [![Lid, plate, circuit board and tray](docs/exploded.png)](docs/assembly.md) |
+| [![Inside the case with the lid and caps removed](docs/inside.png)](CAD/AgentDeck.step) | [![Bezel, OLED, lid, plate, circuit board and tray](docs/exploded.png)](docs/assembly.md) |
 
 | [Schematic](PCB/docs/schematic.pdf) | [Routing with ground fills hidden](PCB/docs/routing.png) |
 | --- | --- |
@@ -29,17 +29,17 @@ KiCad 10.0.9 reports [zero ERC errors or warnings](PCB/checks/erc.txt), [zero DR
 | Source | Parts for one deck |
 | --- | --- |
 | Kit | 1 XIAO RP2040, 12 MX switches, 12 white DSA caps, 12 SK6812 MINI-E LEDs, 2 EC11E encoders, 6 M3 screws and inserts |
-| Panel | 2 Bourns PTA6043-2015CPB103 faders, 4 M2 screws, 1 Waveshare 14657 display, tape and flexible wire |
-| Board | 1 PCB, MCP23017, SN74AHCT1G125, 7 resistors, 17 capacitors and two 7-pin strips |
-| Print | 1 tray, 1 lid, 1 switch plate, 2 dial knobs and 2 slider caps |
+| Panel | 2 Bourns PTA6043-2015CPB103 faders, 4 M2 screws, 1 Pico-OLED-2.23, tape and flexible wire |
+| Board | 1 PCB, MCP23017, SN74AHCT1G125, 7 resistors, 17 capacitors and two low-profile TLW-107-05-G-S pin strips |
+| Print | 1 tray, 1 lid, 1 OLED bezel, 1 switch plate, 2 dial knobs and 2 slider caps |
 
-The [full BOM](PCB/BOM.csv) lists values, packages and spares. **The kit OLED and the Waveshare module use different pin orders.** Follow the [display wiring table and cable notes](docs/assembly.md#panel-hardware) before powering J1.
+The [full BOM](PCB/BOM.csv) lists values, packages and spares. Self-source the display, low-profile headers and a slim USB-C data cable with a plug body no larger than 12 × 5.3 mm.
 
-### Optional 2.23″ display preview
+### Display assembly
 
-The [larger display](docs/assembly.md#larger-display) is a separate fit study. It needs different case parts, wiring and firmware.
+Remove both Pico socket strips and move the six zero-ohm links to I²C. Follow the [display wiring table](docs/assembly.md#display-wiring) for the module pull-ups, four wires from J1 and the reset lead from D9. The lid and tray move the board and controls 6.5 mm forward to make room for the flush bezel.
 
-The [Waveshare Pico-OLED-2.23](https://www.waveshare.com/pico-oled-2.23.htm) in the preview has a 55.02 × 13.10 mm lit area, about 5.8 times the area of the 0.91″ panel. Both have 128 × 32 pixels. The wider screen sits behind a flush bezel. The preview moves the board and controls 6.5 mm toward the front, keeping the outer dimensions unchanged.
+The [0.91″ fallback](docs/assembly.md#091-fallback) keeps the earlier lid, tray, assembly and SSD1306 firmware together.
 
 ## Rev B controls
 
@@ -60,7 +60,7 @@ Press A1–A6 to focus a live session. Turn the upper dial to preview a project 
 
 ## Companion
 
-The [companion](Companion/README.md) tracks Claude Code and Codex sessions started through its launchers. Both share the same attention queue. Questions and approvals stay in the terminal. The browser view below uses sample sessions and the optional 2.23″ display layout.
+The [companion](Companion/README.md) tracks Claude Code and Codex sessions started through its launchers. Both share the same attention queue. Questions and approvals stay in the terminal. The browser view below uses sample sessions.
 
 [![Virtual deck with four sample sessions and two waiting for input](Companion/docs/live.png)](Companion/README.md)
 

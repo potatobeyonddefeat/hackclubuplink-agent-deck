@@ -14,11 +14,11 @@ Rev B fits the twelve keys, both clickable dials and the XIAO on a 99 × 99 mm b
 
 The [parts list](BOM.csv) includes quantities for one board and separates the kit from purchases. Use 12 of the 16 switches, white caps and MINI-E LEDs. Each switch goes to its own input, so all 20 through-hole diodes are spare. Save the six screws and inserts for the case.
 
-The [case](../docs/assembly.md) uses two Bourns PTA6043-2015CPB103 sliders and a Waveshare 14657 OLED. Both are separate purchases. Keep the kit OLED as a spare until its dimensions and driver are confirmed. Source the expander, buffer, passives, wiring and M2 screws separately. Check the XIAO bag for loose pin strips first. Print the knobs and slider caps. The [2.23″ OLED preview](../docs/assembly.md#larger-display) moves the same PCB 6.5 mm forward inside the 140 × 120 mm case. It needs a low-profile connection and a wiring check.
+The [case](../docs/assembly.md) uses two Bourns PTA6043-2015CPB103 sliders and a Waveshare Pico-OLED-2.23. Source these along with the expander, buffer, passives, wiring, tape, M2 screws and two **TLW-107-05-G-S** headers. The 1.52 mm insulator keeps the XIAO low enough for the cable to clear the display flex. Keep the kit OLED as a spare. Print the bezel, knobs and slider caps with the case.
 
 ## Wiring
 
-Read the board from above with the USB socket at the top. The square pad is pin 1 on each header. **J1 runs GND → VCC → SCL → SDA from left to right.** VCC is 3.3 V. The Waveshare pads have a different order. Connect by signal name and check the cable end to end before powering the display. Solder low-profile leads at J1–J3 for this lid.
+Read the board from above with the USB socket at the top. The square pad is pin 1 on each header. **J1 runs GND → VCC → SCL → SDA from left to right.** VCC is 3.3 V. Follow the [I²C modification and five-wire pinout](../docs/assembly.md#display-wiring). Solder low-profile leads at J1–J3 for this lid. The fifth OLED wire runs from U1 pad 10 to the module’s RST pad. The PCB leaves pad 10 isolated for this direct connection.
 
 | Header | Pin 1 | Pin 2 | Pin 3 | Pin 4 |
 | --- | --- | --- | --- | --- |
@@ -37,9 +37,10 @@ J2 and J3 read top to bottom. Connect the high end of each fader to pin 1. R4/C3
 | D4, D5 | GP6, GP7 | I²C1 SDA and SCL shared by U2 and J1 |
 | D6, D7 | GP0, GP1 | E2 A and B |
 | D8 | GP2 | Pixel data through U3 and R7 to D1 |
-| D9, D10 | GP4, GP3 | Spare |
+| D9 | GP4 | U1 pad 10, wired directly to OLED reset (Pico pad 16) |
+| D10 | GP3 | Spare |
 
-Use pull-ups for both quadrature pairs. The encoder commons, switch returns and metal tabs go to ground. U2 has A0–A2 grounded, so its 7-bit address is `0x20`. R1 and R2 pull the bus up to 3.3 V. Check for additional pull-ups on the OLED and confirm its address, resolution and driver before setting up the display.
+Use pull-ups for both quadrature pairs. The encoder commons, switch returns and metal tabs go to ground. U2 has A0–A2 grounded, so its 7-bit address is `0x20`. R1 and R2 pull the bus up to 3.3 V. Check the display's own pull-ups before connecting it. Expect the SSD1305 at `0x3C` and U2 at `0x20`.
 
 ### Key and LED order
 
@@ -108,7 +109,7 @@ kicad-cli pcb drc --refill-zones --all-track-errors --schematic-parity --severit
 ## First board checks
 
 1. Fit U2, U3 and the passives. On the back, solder one MINI-E first. Its lens faces through the window. The dot marks pad 1 (VDD). Check the other pads against the [MINI-E drawing](https://cdn-shop.adafruit.com/product-files/4960/4960_SK6812MINI-E_REV02_EN.pdf) before fitting the rest.
-2. With USB disconnected, check for shorts between ground, 3.3 V and 5 V. Fit the XIAO with USB facing the board edge. Verify J1 voltage and polarity before plugging in the OLED.
+2. With USB disconnected, check for shorts between ground, 3.3 V and 5 V. Fit the XIAO with USB facing the board edge. Verify J1 voltage and polarity, then disconnect USB before soldering the OLED leads.
 3. With Rev B firmware, hold REVIEW (SW11) while resetting the XIAO. One dim green pixel walks from D1 to D12. Check D1 first and repeat with the rest of the chain fitted. Follow the [100 mA USB budget and measurement procedure](../Firmware/README.md#usb-power) before raising brightness. Avoid an unrestricted full-white test.
 4. Scan the bus, verify U2 and the OLED, then test each key, both switch clicks and both rotation directions. Sweep both sliders to check travel and direction before closing the case.
 

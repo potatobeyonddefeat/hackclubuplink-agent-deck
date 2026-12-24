@@ -25,7 +25,7 @@
 (text "06   Pixel data  /  3V3 to 5V" (exclude_from_sim no)(at 308.61 109.22 0)(effects (font(size 1.85 1.85)(bold yes))(justify left))(uuid 26d37e42-2922-5322-8d0c-7d6d7c987c45))
 (rectangle (start 13.97 180.34)(end 405.13 250.19) (stroke(width 0.22)(type default)(color 70 106 120 1))(fill(type none))(uuid a75224be-e9a3-533a-a794-900c92fb9918))
 (text "07   Reverse-mounted pixels  /  data order D1 to D12" (exclude_from_sim no)(at 17.78 185.42 0)(effects (font(size 1.85 1.85)(bold yes))(justify left))(uuid eae2368e-a6bd-5616-af9a-fdcf89c97009))
-(text "D9 and D10 reserved. USB powers both rails." (exclude_from_sim no)(at 19.05 96.52 0)(effects (font(size 1.28 1.28))(justify left))(uuid 950de9b2-a3e7-5af8-b895-14d9eb81b735))
+(text "Wire U1 pad 10 (D9) to OLED RST. D10 spare." (exclude_from_sim no)(at 19.05 96.52 0)(effects (font(size 1.28 1.28))(justify left))(uuid 950de9b2-a3e7-5af8-b895-14d9eb81b735))
 (text "Enable pull-ups on both banks, bits 0 through 6." (exclude_from_sim no)(at 139.7 95.25 0)(effects (font(size 1.28 1.28))(justify left))(uuid 3ae6e35b-49e7-5f8b-bc87-352336a59444))
 (text "GPA7 and GPB7 are unused. Poll the inputs." (exclude_from_sim no)(at 139.7 99.06 0)(effects (font(size 1.28 1.28))(justify left))(uuid beb9eca5-f887-5301-adfc-8a5710270bfb))
 (text "10k linear faders. Wiper to pin 2. OLED supply is 3.3 V." (exclude_from_sim no)(at 264.16 96.52 0)(effects (font(size 1.28 1.28))(justify left))(uuid cfb5d32a-35ff-5e8d-a536-af6812ef8456))

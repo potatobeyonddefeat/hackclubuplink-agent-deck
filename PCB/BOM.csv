@@ -1,15 +1,15 @@
 References,Part,Specification,Qty used,Kit qty,Source,Notes
-U1,Seeed Studio XIAO RP2040,Unsoldered USB-C module,1,1,Kit,Mount on two straight 7-pin strips
+U1,Seeed Studio XIAO RP2040,Unsoldered USB-C module,1,1,Kit,Mount level on 1.52 mm spacers with USB facing rear
 SW1-SW12,MX-style switch,Through-hole 1u with LED window,12,16,Kit,4 spare
 SW1-SW12 caps,White blank DSA,1u MX stem,12,16,Kit,4 spare. Optional finish uses six engraved light caps and six separately sourced charcoal caps
 E1 E2,EC11E with push switch,Vertical 5-pin plus 2 mounting tabs,2,2,Kit,Check tabs against 3.30 x 1.60 mm plated slots and measure the shaft before fitting knobs
 D1-D12,SK6812 MINI-E,Reverse mount 3.2 x 2.8 mm,12,16,Kit,4 spare
-J1 display,Waveshare 14657,0.91 inch 128 x 32 SSD1306 I2C 36 x 12.5 mm,1,0,Self-source,Wire by name. VCC GND SDA SCL on module
+J1 display,Waveshare Pico-OLED-2.23,2.23 inch 128 x 32 SSD1305 63 x 26 mm,1,0,Self-source,Remove both sockets. Move six links to I2C and check module pull-ups per docs/assembly.md
 H1-H6 screws,M3 x 16 mm,Machine screws,6,6,Kit,For the case. Verify length against assembled stack
 H1-H6 inserts,M3 heat-set insert,5 mm OD x 4 mm long,6,6,Kit,For the case. Measure the inserts before sizing bosses
 Spare,1N4148,Through-hole diode,0,20,Kit,All 20 spare. Each switch has a dedicated input
 Board,Agent Deck Rev B,99 x 99 mm two-layer FR-4 1.6 mm,1,0,Fabricate,Use production/gerbers.zip
-U1 headers,Pin header,1 x 7 straight male 2.54 mm,2,0,Self-source,Check for loose strips in the XIAO package first
+U1 headers,Samtec TLW-107-05-G-S,1 x 7 straight male 2.54 mm pitch and 1.52 mm spacer,2,0,Self-source,Low spacer height required for USB clearance. Trim excess pin length
 U2,MCP23017-E/SO,SOIC-28W 7.5 x 17.9 mm pitch 1.27 mm,1,0,Self-source,3.3 V I2C expander
 U3,SN74AHCT1G125DBVR,SOT-23-5,1,0,Self-source,5 V LED data buffer
 R1 R2,4.7 kOhm,0805 1% 0.125 W,2,0,Self-source,I2C pull-ups
@@ -19,15 +19,17 @@ R7,330 Ohm,0805 1% 0.125 W,1,0,Self-source,LED data series resistor
 C1,4.7 uF,0805 X5R 10 V,1,0,Self-source,5 V rail
 C2-C5,100 nF,0805 X7R 10 V,4,0,Self-source,Expander and buffer bypass plus both fader filters
 C6-C17,100 nF,0805 X7R 10 V,12,0,Self-source,One per LED on the underside
-Kit OLED,0.91 inch OLED,GND VCC SCL SDA,0,1,Kit,Substitute after checking size and controller
-J1 cable,Display leads,Four flexible wires from the module to J1,1,0,Self-source,Use supplied cable if present. Check pin order by signal
+Kit OLED,0.91 inch OLED,GND VCC SCL SDA,0,1,Kit,Spare. The 0.91 inch fallback targets the Waveshare 14657
+J1 and U1 cable,Display leads,Five flexible insulated wires,1,0,Self-source,J1 to GND VSYS GP7 GP6 in order. U1 pad 10 (D9) to GP12 reset
 J2 J3 cables,Fader leads,Three flexible wires per fader,2,0,Self-source,Solder directly to the board. Wiper to pin 2
 J2 J3 faders,Bourns PTA6043-2015CPB103,10 kOhm linear 60 mm travel 71 mm screw pitch,2,0,Self-source,CP metal lever
 Fader caps,SliderCap.step,Printed,2,0,Print,Check friction fit on lever
 E1 E2 knobs,Knob.step,Printed 6 mm D shaft,2,0,Print,Check actual shaft profile and switch travel
-USB,USB-C data cable,Host to XIAO,1,0,Self-source,Check plug clearance at rear wall
+USB,USB-C data cable,Host to XIAO,1,0,Self-source,Plug body up to 12 x 5.3 mm. Check shoulder clearance
 Fader fasteners,M2 x 4 mm,Pan head screw,4,0,Self-source,Two per fader
-Display mounting,Tape,Thin double-sided 0.3 mm,1,0,Self-source,Keep off the active area
+Display mounting,Insulating double-sided tape,0.30 mm installed,1,0,Self-source,Two narrow strips for the short ledges
+Bezel mounting,Double-sided film,About 0.19 mm installed,1,0,Self-source,Attach to the rim only
+Display bezel,Bezel.step,Printed 0.61 mm,1,0,Print,Window toward USB
 Housing,Tray.step,Printed,1,0,Print,Bottom
 Housing,Lid.step,Printed,1,0,Print,Top
 Key plate,SwitchPlate.step,Printed 1.5 mm,1,0,Print,Fit before soldering MX switches

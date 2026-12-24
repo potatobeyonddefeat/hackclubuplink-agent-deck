@@ -1,10 +1,11 @@
 """Interference checks against the exported board, in the board's STEP coordinates."""
 
+import sys
 from itertools import combinations
 from math import hypot
 
 import cadquery as cq
-from enclosure import DIALS, KEYS, MOUNTS, ROOT, PARTS, SLIDERS, ROOF, box, cylinder, hardware
+from enclosure import DIALS, KEYS, MOUNTS, OLED, ROOT, PARTS, SLIDERS, ROOF, box, cylinder, hardware
 
 
 def overlaps(a, b):
@@ -13,12 +14,23 @@ def overlaps(a, b):
                for axis in "xyz")
 
 
-def check():
+def check(module_path=None):
     pcb = cq.importers.importStep(str(ROOT / "PCB" / "AgentDeck.step")).val()
     core = max(pcb.Solids(), key=lambda s: s.Volume())
     parts = [(name, cq.importers.importStep(str(PARTS / (name + ".step"))).val())
-             for name in ("Tray", "Lid", "SwitchPlate")]
-    parts.extend((name, shape.val()) for name, shape, _ in hardware())
+             for name in ("Tray", "Lid", "SwitchPlate", "Bezel")]
+    for name, shape, _ in hardware():
+        if not (module_path and "OLED" in name):
+            parts.append((name, shape.val()))
+    if module_path:
+        # Waveshare's STEP has two complete 9 mm socket strips on the back.
+        module = cq.importers.importStep(module_path).val()
+        solids = module.Solids()
+        components = [s for s in solids if s.BoundingBox().zlen <= 8]
+        assert len(solids) - len(components) == 2, "Check the headers on this module revision"
+        bare = cq.Compound.makeCompound(components)
+        bare = bare.translate((OLED[0] - 31.5, -OLED[1], 14.85 - 2.4))
+        parts.append(("Waveshare OLED", bare))
     lid = parts[1][1]
     bounds = [(name, shape, shape.BoundingBox()) for name, shape in parts]
     board_solids = [(s, s.BoundingBox()) for s in pcb.Solids()]
@@ -59,7 +71,20 @@ def check():
             compare("EC11E mounting slot", core, slot)
     for x in SLIDERS:
         compare("CP sweep", lid, box(x, 60, ROOF, 1.8, 66.6, 15).val())
-    compare("USB plug", lid, box(62, -6.45, 3.5, 14, 10, 7).val())
+    # The plug shoulder stops at the mouth of the XIAO receptacle.
+    socket = next(s for s, bb in board_solids if abs(bb.xlen - 9) < .01
+                  and abs(bb.ymax - 1.45) < .01)
+    usb = socket.BoundingBox()
+    for width, height in ((12, 5.3), (14, 7)):
+        plug = box((usb.xmin + usb.xmax) / 2, -usb.ymax - 9,
+                   (usb.zmin + usb.zmax - height) / 2, width, 18, height).val()
+        for name, shape, bb in bounds:
+            if overlaps(bb, plug.BoundingBox()):
+                compare("USB plug / " + name, plug, shape)
+        gap = min(plug.distance(s) for name, s in parts if "OLED" in name)
+        print(f"{width} × {height} mm USB plug to OLED clearance: {gap:.3f} mm")
+        if gap < .25:
+            errors.append(f"{width} × {height} mm plug has less than 0.25 mm under the OLED")
     if errors:
         raise ValueError("\n".join(errors))
     print("No overlaps between printed parts, panel hardware and board.")
@@ -69,4 +94,4 @@ def check():
 
 
 if __name__ == "__main__":
-    check()
+    check(*sys.argv[1:])

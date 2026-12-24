@@ -7,7 +7,7 @@ import cadquery as cq
 ROOT = Path(__file__).resolve().parents[1]
 PARTS = ROOT / "production"
 WORK = ROOT / "tools" / "build"
-CENTRE = (60, 52)
+CENTRE = (60, 45.5)
 MOUNTS = [(4.5, 4.5), (44, 4.5), (94.5, 4.5),
           (4.5, 94.5), (74.5, 94.5), (94.5, 94.5)]
 KEY_X = (20, 39.05, 58.1)
@@ -15,7 +15,8 @@ KEY_Y = (30.45, 49.5, 68.55, 87.6)
 KEYS = [(x, y) for y in KEY_Y for x in KEY_X]
 DIALS = [(81, 40), (81, 78.1)]
 SLIDERS = (105, 121)
-OLED = (68.5, 9.5)
+OLED = (55, 1.5)
+ACTIVE = (55, -.95)
 SEAM = 2.4
 ROOF = 12.8
 FACE = 15.6
@@ -39,7 +40,7 @@ def shell(offset, z, height):
 
 def usb():
     # Keep the cut open to the split line so the board can drop in vertically.
-    return box(62, -5, 1, 16, 13, 10.7).edges("|Y and >Z").fillet(1.7)
+    return box(62, CENTRE[1] - 57.5, 1, 16, 13, 10.7).edges("|Y and >Z").fillet(1.7)
 
 
 def tray():
@@ -68,15 +69,24 @@ def lid():
     top = top.cut(key_field(12, 10.35, 5, 3))
     for x, y in MOUNTS:
         # Inserts enter the bottom of the posts. Leave a blind relief for the screw.
-        post = cylinder(x, y, 1.6, 8, ROOF - 1.6)
-        post = post.cut(cylinder(x, y, 1, 4.4, 5.3)).cut(cylinder(x, y, 6, 3.6, 3))
+        if (x, y) == (44, 4.5):
+            # Bridge the rear middle post to the roof beside the display flex.
+            post = cylinder(x, y, 1.6, 8, 6.6)
+            post = post.union(box(x, 10.4, 4.7, 8, 13.4, 3.5))
+            post = post.union(box(x, 16.9, 4.7, 8, 2.6, 8.5))
+        else:
+            post = cylinder(x, y, 1.6, 8, ROOF - 1.6)
+        post = post.cut(cylinder(x, y, 1, 4.4, 5.3)).cut(cylinder(x, y, 6, 3.6, 1.15))
         top = top.union(post)
     for x, y in DIALS:
         top = top.cut(cylinder(x, y, 12, 8.6, 5))
-    # Glass against the shoulder of a shallow back pocket. Keep 1.8 mm of roof.
-    top = top.cut(box(*OLED, 12, 36.8, 13.3, 1.8, .65))
-    top = top.cut(box(*OLED, 13, 27, 8.6, 5, 1))
-    top = top.cut(box(*OLED, FACE - .5, 33, 11.6, 1, 2))
+    # Drop the bare module in from above. Tape the short ends to the ledges.
+    top = top.cut(box(*OLED, 10, 63.8, 26.8, 7, 1.1))
+    top = top.cut(box(55, 16.2, 10, 13.6, 5.6, 7, .6))
+    top = top.cut(box(55, 3.5, 14.8, 68, 31.8, 2, 2.9))
+    for x, side in ((23.1, -1), (86.9, 1)):
+        top = top.union(box(x + side * 1.15, 1, 10.55, 2.1, 11, 2.7, .3))
+        top = top.union(box(x + side * .25, 1, 9.25, 4.5, 11, 1.3, .5))
 
     for x in SLIDERS:
         # A CP lever is widest at the foot. The travel is measured centre to centre.
@@ -87,7 +97,7 @@ def lid():
             length = 2.8 if i % 5 == 0 else 1.45
             top = top.cut(box(x - 3 - length / 2, 30 + i * 6, FACE - .4,
                               length, .6, 1, .2))
-    for text, x, y, size in (("AGENT DECK", 21, 9.5, 4.4),
+    for text, x, y, size in (("AGENT DECK", 109, 3.5, 4.4),
                              ("BROWSE", 81, 53, 2.4), ("SCROLL", 81, 91.1, 2.4),
                              ("VOL", 105, 17, 3.4),
                              ("BRT", 121, 17, 3.4)):
@@ -95,6 +105,12 @@ def lid():
             text, size, 1, font="Arial", kind="bold", combine=False)
         top = top.cut(letters)
     return top
+
+
+def bezel():
+    rim = box(55, 3.5, FACE - .61, 67.4, 31.2, .61, 2.6)
+    rim = rim.cut(box(*ACTIVE, 14.5, 58.5, 16.6, 2, 1.45))
+    return rim.faces(">Z").edges().fillet(.18)
 
 
 def switch_plate():
@@ -134,6 +150,7 @@ def save_step(part, path):
 def tidy(path):
     path.write_text("\n".join(line.rstrip() for line in path.read_text().splitlines()) + "\n")
 
+
 def dsa():
     blank = (cq.Workplane("XY", origin=(0, 0, 11.1))
              .rect(18.1, 18.1).workplane(offset=7.6).rect(13.5, 13.5)
@@ -160,11 +177,17 @@ def hardware():
         yield "CP lever", box(x, y, ROOF, 1.8, 5, 15), "steel"
         yield "Slider cap", slider_cap().translate((x, -y, 18.4)), "dark"
 
-    x, y = OLED
-    yield "14657 PCB", box(x, y, 10.1, 36, 12.5, 1.2, .95), "blue"
-    yield "OLED glass", box(x, y, 11.3, 31, 11.6, 2.2, .6), "glass"
-    yield "OLED active area", box(x, y, 13.5, 22.38, 5.58, .08, .3), "screen"
-    yield "OLED socket", box(x + 15.4, y, 6.4, 5, 10, 3.7, .4), "white"
+    # Pico-OLED-2.23 without socket strips. Include the folded ribbon under
+    # the PCB, which sets the height limit for the USB-C cable moulding.
+    yield "Pico OLED PCB", box(*OLED, 10.85, 63, 26, 1.6, 1), "blue"
+    yield "OLED glass", box(55, 1.5, 12.45, 62, 24, 2.39, .95), "glass"
+    yield "OLED active area", box(*ACTIVE, 14.84, 55.02, 13.10, .01, .15), "screen"
+    yield "OLED flex", box(55, 16.5, 12.45, 12.5, 4, 1.2, .35), "brass"
+    yield "OLED ribbon", box(55, -1.51, 9.75, 12.51, 4.66, 1.1, .2), "brass"
+    yield "OLED connector", box(54.978, 3.432, 8.85, 15.4, 5.2, 2, .2), "dark"
+    yield "OLED inductor", box(77.754, -1.065, 9.5, 2.5, 3.2, 1.35, .2), "dark"
+    yield "OLED driver", box(75.034, 4.233, 9.85, 2.9, 2.824, 1, .2), "dark"
+    yield "OLED regulator", box(38.104, 1.983, 9.8, 3, 2.5, 1.05, .2), "dark"
     for x, y in MOUNTS:
         yield "M3 insert", cylinder(x, y, 1.6, 4.4, 4).cut(cylinder(x, y, 1, 3, 6)), "brass"
         screw = cylinder(x, y, -9.8, 3, 16).union(cylinder(x, y, -12.8, 5.5, 3))
@@ -172,8 +195,15 @@ def hardware():
     for x, y in DIALS:
         yield "Knob", knob().translate((x, -y, 18.1)), "dark"
     cap = dsa()
-    for x, y in KEYS:
-        yield "DSA", cap.translate((x, -y, 0)), "white"
+    for i, (x, y) in enumerate(KEYS):
+        if i < 6:
+            legend = cq.Workplane("XY", origin=(0, 0, 17)).text(
+                f"A{i + 1}", 4.4, 3, font="Arial", kind="bold", combine=False)
+            floor = cq.Workplane("XY", origin=(0, 0, 45.52)).sphere(28)
+            key = cap.cut(legend.intersect(floor))
+            yield f"A{i + 1}", key.translate((x, -y, 0)), "white"
+        else:
+            yield "DSA", cap.translate((x, -y, 0)), "dark"
 
 
 COLORS = dict(dark="282b33", slate="414756", base="656c7b", blue="184378",
@@ -192,21 +222,22 @@ def build():
     assembly = cq.Assembly(name="Agent Deck")
     assembly.add(board, name="Rev B PCB", color=cq.Color("254d46"))
     panel = cq.Assembly(name="Panel")
-    pieces = {"Tray": tray(), "Lid": lid(), "SwitchPlate": switch_plate(),
+    pieces = {"Tray": tray(), "Lid": lid(), "Bezel": bezel(), "SwitchPlate": switch_plate(),
               "Knob": knob(), "SliderCap": slider_cap()}
     for name, part in pieces.items():
         assert part.val().isValid() and len(part.solids().vals()) == 1, name
         save_step(part, PARTS / (name + ".step"))
         if name in ("Knob", "SliderCap"):
             continue
-        shade = {"Tray": "base", "Lid": "slate", "SwitchPlate": "dark"}[name]
+        shade = {"Tray": "base", "Lid": "slate", "SwitchPlate": "dark", "Bezel": "dark"}[name]
         assembly.add(part, name=name, color=color(shade))
     for i, (name, part, shade) in enumerate(hardware()):
         assert part.val().isValid(), name
         panel.add(part, name=f"{name} {i + 1}", color=color(shade))
     assembly.add(panel)
     panel.export(str(WORK / "Panel.step"))
-    assembly.export(str(WORK / "Preview.step"))
+    assembly.export(str(WORK / "AgentDeck.step"))
+    tidy(WORK / "AgentDeck.step")
 
 
 if __name__ == "__main__":

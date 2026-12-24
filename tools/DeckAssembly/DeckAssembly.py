@@ -11,7 +11,8 @@ def run(context):
     root = Path(__file__).resolve().parents[2]
     work = root / "tools" / "build"
     inputs = [root / "PCB" / "AgentDeck.step",
-              *(root / "production" / (part + ".step") for part in ("Tray", "SwitchPlate", "Lid")),
+              *(root / "production" / (part + ".step")
+                for part in ("Tray", "SwitchPlate", "Lid", "Bezel")),
               work / "Panel.step"]
     app = adsk.core.Application.get()
     try:
