@@ -4,7 +4,7 @@ The [Rev B board](../PCB/README.md) runs CircuitPython on a Seeed XIAO RP2040. I
 
 With USB at the back, the first two rows read A1–A3 and A4–A6. NEW, STOP and REVIEW sit above VOICE, FOCUS and PROFILE. Check the [switch and LED order](../PCB/README.md#key-and-led-order) before fitting the caps. On the current Rev B artwork, SW3 reads A3 and SW10 reads STOP.
 
-The released display driver targets the 0.91″ Waveshare 14657. The [larger display proposal](../docs/assembly.md#larger-display) calls for an SSD1309 and a 128 × 64 layout.
+The released display driver targets the 0.91″ Waveshare 14657. The [larger display proposal](../docs/assembly.md#larger-display) keeps the 128 × 32 resolution but uses an SSD1305. Its reset wiring and driver still need testing.
 
 ## Install
 

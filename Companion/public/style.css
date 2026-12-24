@@ -183,11 +183,11 @@ time { font: 12px/1.5 var(--mono); color: #858992 }
 .readouts { gap: 22px; font: 13px var(--mono) }
 .readouts span { gap: 9px }
 
-/* Top view of the 140 × 138 mm case, measured from the rear left corner. */
+/* Top view of the 140 × 120 mm case, measured from the rear left corner. */
 .device {
   container-type: inline-size;
   isolation: isolate;
-  aspect-ratio: 140 / 138;
+  aspect-ratio: 140 / 120;
   width: 100%;
   position: relative;
   user-select: none;
@@ -213,17 +213,18 @@ time { font: 12px/1.5 var(--mono); color: #858992 }
 .surface button:disabled, .surface label:has(input:disabled) { pointer-events: none }
 .display {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
+  align-content: center;
   align-items: center;
   justify-content: center;
-  gap: .75cqw;
+  gap: .45cqw 1.4cqw;
   position: absolute;
-  top: calc(12.63 * var(--mm));
-  left: calc(39 * var(--mm));
-  width: calc(55 * var(--mm));
-  height: calc(27.5 * var(--mm));
+  top: calc(7 * var(--mm));
+  left: calc(37.49 * var(--mm));
+  width: calc(55.02 * var(--mm));
+  height: calc(13.1 * var(--mm));
   background: repeating-linear-gradient(#ffffff03 0 1px, transparent 1px 3px);
-  padding: 1cqw;
+  padding-inline: .8cqw;
   text-transform: uppercase;
   font: 500 2.22cqw var(--mono);
   color: #e9f4ff;
@@ -231,10 +232,10 @@ time { font: 12px/1.5 var(--mono); color: #858992 }
   letter-spacing: .03em;
   white-space: pre;
 }
-.display b { font-size: 3cqw; font-weight: 500 }
-.display small { font-size: 2.1cqw }
+.display b { font-size: 2.75cqw; font-weight: 500 }
+.display small { flex-basis: 100%; text-align: center; font-size: 2.25cqw }
 .display > * { max-width: 100%; text-overflow: ellipsis; overflow: hidden }
-.display span[data-state] { display: flex; align-items: center; gap: 1.1cqw; font-size: 3.75cqw }
+.display span[data-state] { display: flex; align-items: center; gap: 1.4cqw; font-size: 2.75cqw }
 .display span[data-state]::before {
   content: "";
   width: .87cqw;
@@ -245,7 +246,7 @@ time { font: 12px/1.5 var(--mono); color: #858992 }
 }
 .keys {
   position: absolute;
-  top: calc(47.4 * var(--mm));
+  top: calc(35.9 * var(--mm));
   left: calc(20.95 * var(--mm));
   display: grid;
   grid-template-columns: repeat(3, calc(18.1 * var(--mm)));
@@ -295,7 +296,7 @@ time { font: 12px/1.5 var(--mono); color: #858992 }
 }
 .key[aria-pressed=true] .cap { outline: .36cqw solid #fff; outline-offset: -.48cqw }
 .dial {
-  --y: 66;
+  --y: 54.5;
   position: absolute;
   left: calc(82.6 * var(--mm));
   top: calc((var(--y) - 8.4) * var(--mm));
@@ -313,7 +314,7 @@ time { font: 12px/1.5 var(--mono); color: #858992 }
   transform: rotate(var(--angle, 0deg));
   transition: transform .12s;
 }
-#scroll { --y: 104.1 }
+#scroll { --y: 92.6 }
 .dial::after {
   content: attr(data-caption);
   position: absolute;
@@ -344,7 +345,7 @@ time { font: 12px/1.5 var(--mono); color: #858992 }
 .dial:active { cursor: grabbing }
 .fader {
   position: absolute;
-  top: calc(50.9 * var(--mm));
+  top: calc(39.4 * var(--mm));
   left: calc(108.7 * var(--mm));
   width: calc(12.6 * var(--mm));
   height: calc(70.2 * var(--mm));
@@ -462,13 +463,13 @@ li { display: flex; gap: 12px; padding: 12px 0; font-size: 14px; border-top: 1px
 #remove { font-size: 14px; height: 42px; width: 100%; color: #c53540 }
 
 @media (min-width: 921px) {
-  .device { max-width: max(440px, 100svh - 240px); justify-self: center }
+  .device { max-width: max(440px, (100svh - 240px) * 140 / 120); justify-self: center }
 }
 @media (min-width: 921px) and (max-height: 790px) {
   header { height: 68px }
   footer { height: 50px }
   main { padding-block: 34px }
-  .device { max-width: max(440px, 100svh - 186px) }
+  .device { max-width: max(440px, (100svh - 186px) * 140 / 120) }
   .workspace { width: min(100%, 1080px) }
   .panel { padding-block: 20px }
   .session { height: 63px }
@@ -534,8 +535,7 @@ li { display: flex; gap: 12px; padding: 12px 0; font-size: 14px; border-top: 1px
   .key > span:not(.cap) { display: none }
   .key svg { width: 5.5cqw; height: 5.5cqw }
   .key .cap { font-size: 3.4cqw }
-  .display { font-size: 2.6cqw; padding-inline: 2cqw }
-  .display small { font-size: 2.2cqw }
+  .display { font-size: 2.6cqw }
   #connection span { display: none }
   header { padding-inline: 3vw }
   .brand { gap: 6px }

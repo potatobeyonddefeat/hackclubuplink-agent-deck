@@ -4,9 +4,9 @@ Agent Deck is a USB control surface for managing coding sessions on a Mac. Six k
 
 [Rev B assembly](CAD/AgentDeck.step) · [Print and build](docs/assembly.md) · [Parts list](PCB/BOM.csv) · [Production files](production/) · [Companion](Companion/README.md)
 
-[![Agent Deck with a 2.42″ display set into the lid, six engraved session keys and six charcoal command keys](docs/assembled.png)](docs/assembly.md#larger-display)
+[![Agent Deck with a 2.23″ display set into the lid, six engraved session keys and six charcoal command keys](docs/assembled.png)](docs/assembly.md#larger-display)
 
-The renders and simulator show the [2.42″ OLED recessed into a 140 × 138 mm case](docs/assembly.md#larger-display). [Download the preview STEP](CAD/AgentDeck-2.42-preview.zip) to inspect it in Fusion. **The 140 × 120 mm Rev B print files and firmware still use the 0.91″ Waveshare 14657.**
+The renders and simulator show the [2.23″ OLED recessed into the 140 × 120 mm lid](docs/assembly.md#larger-display). [Download the preview STEP](CAD/AgentDeck-2.23-preview.zip) to inspect it in Fusion. **The Rev B print files and firmware still use the 0.91″ Waveshare 14657.**
 
 ## Hardware
 
@@ -35,7 +35,7 @@ The [full BOM](PCB/BOM.csv) lists values, packages and spares. **The kit OLED an
 
 ### Display plans
 
-The 0.91″ screen lights up just 22.38 × 5.58 mm. The [2.42″ Waveshare OLED](https://www.waveshare.com/2.42inch-oled-module.htm) in the preview has about twelve times that area. Extending the back of the case by 18 mm leaves room for the module behind the keys. The bezel sits flush with the lid.
+The [Waveshare Pico-OLED-2.23](https://www.waveshare.com/pico-oled-2.23.htm) in the preview has a 55.02 × 13.10 mm lit area, about 5.8 times the area of the 0.91″ panel. Both have 128 × 32 pixels. The wider screen sits behind a flush bezel. The preview moves the board and controls 6.5 mm toward the front, keeping the outer dimensions unchanged.
 
 ## Rev B controls
 

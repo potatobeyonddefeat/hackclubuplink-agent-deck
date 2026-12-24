@@ -1,6 +1,6 @@
 # Rev B build files
 
-These files go together. Check that the top two rows read A1–A3 and A4–A6 and that STOP is on SW10. Use the 0.91″ Waveshare 14657 with this lid. The [recessed 2.42″ display](../docs/assembly.md#larger-display) in the renders needs a deeper tray, a matching lid and different firmware.
+These files go together. Check that the top two rows read A1–A3 and A4–A6 and that STOP is on SW10. Use the 0.91″ Waveshare 14657 with this lid. The [recessed 2.23″ display](../docs/assembly.md#larger-display) in the renders uses the same outside dimensions, with different post positions, a wider cutout and a different display controller.
 
 | Destination | Files |
 | --- | --- |

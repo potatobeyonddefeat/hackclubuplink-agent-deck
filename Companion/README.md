@@ -2,7 +2,7 @@
 
 Use Node.js 20 or newer. Run `npm ci` once in this directory, then `npm start`. Open [the live deck](http://127.0.0.1:4173) in a browser.
 
-The two light rows read A1–A3 and A4–A6. The dark rows hold NEW, STOP and REVIEW, then VOICE, FOCUS and PROFILE. The upper knob previews live sessions and the lower knob scrolls the activity log. The simulator shows the [2.42″ display recessed into the lid](../docs/assembly.md#larger-display). The current Rev B lid fits a 0.91″ OLED.
+The two light rows read A1–A3 and A4–A6. The dark rows hold NEW, STOP and REVIEW, then VOICE, FOCUS and PROFILE. The upper knob previews live sessions and the lower knob scrolls the activity log. The simulator shows the [2.23″ display recessed into the lid](../docs/assembly.md#larger-display). The current Rev B lid fits a 0.91″ OLED.
 
 ![Live view with four sample sessions, including two waiting and one stale](docs/live.png)
 

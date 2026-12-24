@@ -4,9 +4,9 @@ Open [AgentDeck.step](../CAD/AgentDeck.step) in Fusion to see the assembled deck
 
 Use the Rev B tray, lid, plate and PCB together. The fourth row of switches occupies the old centre mounting point. H5 now sits just to the right of PROFILE. The two encoder shafts line up vertically between the plate and the faders.
 
-![Exploded view showing how the 2.42″ OLED and bezel drop into the lid](exploded.png)
+![Exploded view showing how the 2.23″ OLED and bezel drop into the lid](exploded.png)
 
-The exploded view shows the [deeper case with the recessed display](#larger-display). The parts below fit the 0.91″ screen. The kit includes blank white caps. For the finish shown here, use lightly engraved A1–A3 and A4–A6 caps on the first two rows and six charcoal 1u DSA caps on the bottom two.
+The exploded view shows the [recessed display option](#larger-display). The parts below fit the 0.91″ screen. The kit includes blank white caps. For the finish shown here, use lightly engraved A1–A3 and A4–A6 caps on the first two rows and six charcoal 1u DSA caps on the bottom two.
 
 ## Parts to print
 
@@ -31,13 +31,15 @@ The lip has 0.30 mm of clearance per side. Try a short test print of one switch 
 
 ## Larger display
 
-Unzip the [preview assembly](../CAD/AgentDeck-2.42-preview.zip) and open the STEP file in Fusion. It uses a simplified display model for layout. Keep the preview parts separate from the Rev B print files.
+Unzip the [preview assembly](../CAD/AgentDeck-2.23-preview.zip) and open the STEP file in Fusion. It uses a simplified display model for layout. Keep the preview parts separate from the Rev B print files.
 
-The [2.42″ OLED](https://www.waveshare.com/2.42inch-oled-module.htm) has a 55.01 × 27.49 mm active area on a [61.5 × 39.5 mm board](https://www.waveshare.com/img/devkit/LCD/2.42inch-OLED-Module/2.42inch-OLED-Module-details-size.jpg). The production case has only 28.1 mm behind the key opening. In the [preview](assembled.png), the lid and tray extend 18 mm at the rear to give the display 46.1 mm of space. The overall size is 140 × 138 mm. The keys, knobs and faders keep their positions relative to the PCB.
+The [Waveshare Pico-OLED-2.23](https://www.waveshare.com/pico-oled-2.23.htm) has a 55.02 × 13.10 mm active area. Its board is 63 × 26 mm. The [drawing](https://files.waveshare.com/wiki/Pico-OLED-2.23/pico-oled-2_23.pdf) shows the flex cable extending another 4 mm. The original lid has only 28.1 mm behind the keys. Shifting the board, posts and controls 6.5 mm toward the front gives the display 34.6 mm while keeping the case at 140 × 120 mm.
 
-The display drops into a 62.4 × 40.4 mm opening. A thin bezel sits level with the lid, leaving the pixels 0.8 mm below the surface. The centre rear post stops short of the display and connects to the lid through a rib. For the clearance check I used [Waveshare’s 3D model](https://www.waveshare.com/wiki/2.42inch_OLED_Module), rotated 180° in the pocket. It cleared the board and a 12 × 5.3 mm USB plug in CAD. Check the actual plug, wire bends, screen retention and rib strength before printing a full set.
+The preview has a 63.8 × 26.8 mm opening with a separate cutout for the flex. A thin bezel sits flush with the lid, with the pixels 0.8 mm below it. A rib supports the shortened centre rear post. Both the tray and lid change, so use them as a pair.
 
-The SSD1309 module ships in SPI mode. The larger version still needs the I²C jumper settings, reset wiring, orientation and 128 × 64 display driver verified on hardware. Use the 0.91″ module with the current production files.
+**The stock Pico sockets collide with the deck.** I checked the [manufacturer’s STEP model](https://www.waveshare.com/wiki/Pico-OLED-2.23) with both 9 mm socket strips removed. That version cleared the board and a slim 12 × 5.3 mm USB plug. A 14 × 7 mm plug touched the display assembly. Check the actual cable, room for low-profile wiring, bezel retention and post strength on a prototype.
+
+This module uses an SSD1305 and ships configured for SPI. It needs the I²C modification, a reset connection and driver checks before it can replace the SSD1306. Do not use the 0.91″ wiring instructions for this panel.
 
 ## Assembly order
 

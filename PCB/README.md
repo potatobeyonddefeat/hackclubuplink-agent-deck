@@ -14,7 +14,7 @@ Rev B fits the twelve keys, both clickable dials and the XIAO on a 99 × 99 mm b
 
 The [parts list](BOM.csv) includes quantities for one board and separates the kit from purchases. Use 12 of the 16 switches, white caps and MINI-E LEDs. Each switch goes to its own input, so all 20 through-hole diodes are spare. Save the six screws and inserts for the case.
 
-The [case](../docs/assembly.md) uses two Bourns PTA6043-2015CPB103 sliders and a Waveshare 14657 OLED. Both are separate purchases. Keep the kit OLED as a spare until its dimensions and driver are confirmed. Source the expander, buffer, passives, wiring and M2 screws separately. Check the XIAO bag for loose pin strips first. Print the knobs and slider caps. The [2.42″ OLED preview](../docs/assembly.md#larger-display) keeps the same PCB and recesses the display into a deeper case. Its wiring still needs a bench check.
+The [case](../docs/assembly.md) uses two Bourns PTA6043-2015CPB103 sliders and a Waveshare 14657 OLED. Both are separate purchases. Keep the kit OLED as a spare until its dimensions and driver are confirmed. Source the expander, buffer, passives, wiring and M2 screws separately. Check the XIAO bag for loose pin strips first. Print the knobs and slider caps. The [2.23″ OLED preview](../docs/assembly.md#larger-display) moves the same PCB 6.5 mm forward inside the 140 × 120 mm case. It needs a low-profile connection and a wiring check.
 
 ## Wiring
 
