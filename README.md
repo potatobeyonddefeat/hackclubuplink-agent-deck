@@ -2,11 +2,11 @@
 
 Agent Deck is a USB control surface for managing coding sessions on a Mac. Six keys show which sessions are running, waiting for input or finished. Press Focus to bring the next waiting session's Terminal tab forward.
 
-[Fusion assembly](CAD/AgentDeck.step) · [Print and build](docs/assembly.md) · [Parts list](PCB/BOM.csv) · [Production files](production/) · [Companion](Companion/README.md)
+[Rev B assembly](CAD/AgentDeck.step) · [Print and build](docs/assembly.md) · [Parts list](PCB/BOM.csv) · [Production files](production/) · [Companion](Companion/README.md)
 
-[![Agent Deck with a tilted 2.42″ display, six engraved session keys and six charcoal command keys](docs/assembled.png)](docs/assembly.md#larger-display)
+[![Agent Deck with a 2.42″ display set into the lid, six engraved session keys and six charcoal command keys](docs/assembled.png)](docs/assembly.md#larger-display)
 
-The renders and simulator preview the [raised 2.42″ OLED](docs/assembly.md#larger-display). **Use the 0.91″ Waveshare 14657 with the current Fusion model, print files and firmware.**
+The renders and simulator show the [2.42″ OLED recessed into a 140 × 138 mm case](docs/assembly.md#larger-display). [Download the preview STEP](CAD/AgentDeck-2.42-preview.zip) to inspect it in Fusion. **The 140 × 120 mm Rev B print files and firmware still use the 0.91″ Waveshare 14657.**
 
 ## Hardware
 
@@ -35,7 +35,7 @@ The [full BOM](PCB/BOM.csv) lists values, packages and spares. **The kit OLED an
 
 ### Display plans
 
-The 0.91″ screen lights up just 22.38 × 5.58 mm. The [2.42″ Waveshare OLED](https://www.waveshare.com/2.42inch-oled-module.htm) in the preview has about twelve times that area. It needs a separate mount and a 128 × 64 driver.
+The 0.91″ screen lights up just 22.38 × 5.58 mm. The [2.42″ Waveshare OLED](https://www.waveshare.com/2.42inch-oled-module.htm) in the preview has about twelve times that area. Extending the back of the case by 18 mm leaves room for the module behind the keys. The bezel sits flush with the lid.
 
 ## Rev B controls
 

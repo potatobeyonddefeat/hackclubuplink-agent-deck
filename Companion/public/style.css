@@ -183,11 +183,11 @@ time { font: 12px/1.5 var(--mono); color: #858992 }
 .readouts { gap: 22px; font: 13px var(--mono) }
 .readouts span { gap: 9px }
 
-/* Show the raised display face-on, with 20 mm above the 140 × 120 mm lid. */
+/* Top view of the 140 × 138 mm case, measured from the rear left corner. */
 .device {
   container-type: inline-size;
   isolation: isolate;
-  aspect-ratio: 1;
+  aspect-ratio: 140 / 138;
   width: 100%;
   position: relative;
   user-select: none;
@@ -196,7 +196,6 @@ time { font: 12px/1.5 var(--mono); color: #858992 }
 }
 .surface {
   --mm: calc(100cqw / 140);
-  --lid: calc(20 * var(--mm));
   position: absolute;
   inset: 0;
   pointer-events: none;
@@ -206,7 +205,7 @@ time { font: 12px/1.5 var(--mono); color: #858992 }
   content: "";
   position: absolute;
   z-index: -1;
-  inset: 15% .6% 0;
+  inset: 1% .6% 0;
   border-radius: 8% / 9%;
   box-shadow: 0 .85cqw .15cqw #252936, 0 1.35cqw .5cqw #20202c55, 0 3cqw 6cqw #1c202536;
 }
@@ -219,8 +218,8 @@ time { font: 12px/1.5 var(--mono); color: #858992 }
   justify-content: center;
   gap: .75cqw;
   position: absolute;
-  top: calc(11.25 * var(--mm));
-  left: calc(31.5 * var(--mm));
+  top: calc(12.63 * var(--mm));
+  left: calc(39 * var(--mm));
   width: calc(55 * var(--mm));
   height: calc(27.5 * var(--mm));
   background: repeating-linear-gradient(#ffffff03 0 1px, transparent 1px 3px);
@@ -246,7 +245,7 @@ time { font: 12px/1.5 var(--mono); color: #858992 }
 }
 .keys {
   position: absolute;
-  top: calc(var(--lid) + 29.4 * var(--mm));
+  top: calc(47.4 * var(--mm));
   left: calc(20.95 * var(--mm));
   display: grid;
   grid-template-columns: repeat(3, calc(18.1 * var(--mm)));
@@ -296,10 +295,10 @@ time { font: 12px/1.5 var(--mono); color: #858992 }
 }
 .key[aria-pressed=true] .cap { outline: .36cqw solid #fff; outline-offset: -.48cqw }
 .dial {
-  --y: 48;
+  --y: 66;
   position: absolute;
   left: calc(82.6 * var(--mm));
-  top: calc(var(--lid) + (var(--y) - 8.4) * var(--mm));
+  top: calc((var(--y) - 8.4) * var(--mm));
   width: calc(16.8 * var(--mm));
   height: calc(16.8 * var(--mm));
   border-radius: 50%;
@@ -310,11 +309,11 @@ time { font: 12px/1.5 var(--mono); color: #858992 }
   width: 100%;
   height: 100%;
   border-radius: inherit;
-  background: url(/agent-deck.png) calc(-82.6 * var(--mm)) calc((8.4 - var(--y)) * var(--mm) - var(--lid)) / 100cqw auto;
+  background: url(/agent-deck.png) calc(-82.6 * var(--mm)) calc((8.4 - var(--y)) * var(--mm)) / 100cqw auto;
   transform: rotate(var(--angle, 0deg));
   transition: transform .12s;
 }
-#scroll { --y: 86.1 }
+#scroll { --y: 104.1 }
 .dial::after {
   content: attr(data-caption);
   position: absolute;
@@ -345,7 +344,7 @@ time { font: 12px/1.5 var(--mono); color: #858992 }
 .dial:active { cursor: grabbing }
 .fader {
   position: absolute;
-  top: calc(var(--lid) + 32.9 * var(--mm));
+  top: calc(50.9 * var(--mm));
   left: calc(108.7 * var(--mm));
   width: calc(12.6 * var(--mm));
   height: calc(70.2 * var(--mm));
