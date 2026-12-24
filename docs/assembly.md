@@ -4,9 +4,9 @@ Open [AgentDeck.step](../CAD/AgentDeck.step) in Fusion to see the assembled deck
 
 Use the Rev B tray, lid, plate and PCB together. The fourth row of switches occupies the old centre mounting point. H5 now sits just to the right of PROFILE. The two encoder shafts line up vertically between the plate and the faders.
 
-![Exploded view showing how the 2.23″ OLED and bezel drop into the lid](exploded.png)
+![Rev B tray, PCB, switches, 0.91″ OLED and lid](exploded.png)
 
-The exploded view shows the [recessed display option](#larger-display). The parts below fit the 0.91″ screen. The kit includes blank white caps. For the finish shown here, use lightly engraved A1–A3 and A4–A6 caps on the first two rows and six charcoal 1u DSA caps on the bottom two.
+These parts fit the 0.91″ screen. The [larger display](#larger-display) is an optional preview. The kit includes blank white caps. For the finish shown here, use lightly engraved A1–A3 and A4–A6 caps on the first two rows and six charcoal 1u DSA caps on the bottom two.
 
 ## Parts to print
 
@@ -31,7 +31,9 @@ The lip has 0.30 mm of clearance per side. Try a short test print of one switch 
 
 ## Larger display
 
-Unzip the [preview assembly](../CAD/AgentDeck-2.23-preview.zip) and open the STEP file in Fusion. It uses a simplified display model for layout. Keep the preview parts separate from the Rev B print files.
+![Optional 2.23″ display with a flush bezel](preview/assembled.png)
+
+Unzip the [preview assembly](preview/AgentDeck-2.23-preview.zip) and open the STEP file in Fusion. It uses a simplified display model for layout. Keep the preview parts separate from the Rev B print files.
 
 The [Waveshare Pico-OLED-2.23](https://www.waveshare.com/pico-oled-2.23.htm) has a 55.02 × 13.10 mm active area. Its board is 63 × 26 mm. The [drawing](https://files.waveshare.com/wiki/Pico-OLED-2.23/pico-oled-2_23.pdf) shows the flex cable extending another 4 mm. The original lid has only 28.1 mm behind the keys. Shifting the board, posts and controls 6.5 mm toward the front gives the display 34.6 mm while keeping the case at 140 × 120 mm.
 
@@ -53,4 +55,4 @@ This module uses an SSD1305 and ships configured for SPI. It needs the I²C modi
 
 With CadQuery 2.8 and Arial available, run `python tools/enclosure.py` from the repository root, then `python tools/check_fit.py`. The first command generates the individual parts and a temporary panel model. In Fusion's Scripts and Add-Ins dialog, choose the [DeckAssembly folder](../tools/DeckAssembly) and run it. The script creates a fresh design, imports the KiCad board, tray, plate, lid and panel, then exports the STEP and viewport capture to `tools/build/`. Inspect the result before replacing the released assembly.
 
-The [fit check](../tools/check_fit.py) compares the exported solids, a maximum-size LED body at each window, six post paths, full key and fader sweeps, knob depression and a 14 × 7 mm USB plug. The Fusion export reimported with 359 valid solids. These checks cover nominal geometry. Wire routing, adhesive, solder joints, insert displacement and print shrinkage still need a physical build.
+The [fit check](../tools/check_fit.py) compares the exported solids, a maximum-size LED body at each window, six post paths, full key and fader sweeps, knob depression and a 14 × 7 mm USB plug. The Rev B assembly reimported with 359 valid solids, including the updated board with four 3.30 × 1.60 mm encoder slots. These checks cover nominal geometry. Wire routing, adhesive, solder joints, insert displacement and print shrinkage still need a physical build.

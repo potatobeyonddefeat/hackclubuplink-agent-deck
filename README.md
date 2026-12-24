@@ -4,15 +4,15 @@ Agent Deck is a USB control surface for managing coding sessions on a Mac. Six k
 
 [Rev B assembly](CAD/AgentDeck.step) · [Print and build](docs/assembly.md) · [Parts list](PCB/BOM.csv) · [Production files](production/) · [Companion](Companion/README.md)
 
-[![Agent Deck with a 2.23″ display set into the lid, six engraved session keys and six charcoal command keys](docs/assembled.png)](docs/assembly.md#larger-display)
+[![Rev B with a 0.91″ OLED, six session keys and six command keys](docs/assembled.png)](CAD/AgentDeck.step)
 
-The renders and simulator show the [2.23″ OLED recessed into the 140 × 120 mm lid](docs/assembly.md#larger-display). [Download the preview STEP](CAD/AgentDeck-2.23-preview.zip) to inspect it in Fusion. **The Rev B print files and firmware still use the 0.91″ Waveshare 14657.**
+**Build Rev B with the 0.91″ Waveshare 14657.** The assembly, print files and firmware use its 128 × 32 SSD1306. The two-tone caps shown here are optional.
 
 ## Hardware
 
 Rev B puts the six session keys in the top two rows and the six commands below them. The two clickable knobs sit between the keys and faders. A 99 × 99 mm two-layer board sits on six posts inside the 140 × 120 mm [printed case](docs/assembly.md). The USB-C socket faces the rear.
 
-| Rev B board in the tray | Exploded view with the proposed display |
+| Rev B board in the tray | Rev B case and panel hardware |
 | --- | --- |
 | [![Inside the Fusion assembly with the lid and caps removed](docs/inside.png)](CAD/AgentDeck.step) | [![Lid, plate, circuit board and tray](docs/exploded.png)](docs/assembly.md) |
 
@@ -33,7 +33,9 @@ KiCad 10.0.9 reports [zero ERC errors or warnings](PCB/checks/erc.txt), [zero DR
 
 The [full BOM](PCB/BOM.csv) lists values, packages and spares. **The kit OLED and the Waveshare module use different pin orders.** Follow the [display wiring table and cable notes](docs/assembly.md#panel-hardware) before powering J1.
 
-### Display plans
+### Optional 2.23″ display preview
+
+The [larger display](docs/assembly.md#larger-display) is a separate fit study. It needs different case parts, wiring and firmware.
 
 The [Waveshare Pico-OLED-2.23](https://www.waveshare.com/pico-oled-2.23.htm) in the preview has a 55.02 × 13.10 mm lit area, about 5.8 times the area of the 0.91″ panel. Both have 128 × 32 pixels. The wider screen sits behind a flush bezel. The preview moves the board and controls 6.5 mm toward the front, keeping the outer dimensions unchanged.
 
@@ -56,7 +58,7 @@ Press A1–A6 to focus a live session. Turn the upper dial to preview a project 
 
 ## Companion
 
-The [companion](Companion/README.md) tracks Claude Code and Codex sessions started through its launchers. Both share the same attention queue. Questions and approvals stay in the terminal. The browser view below uses sample sessions.
+The [companion](Companion/README.md) tracks Claude Code and Codex sessions started through its launchers. Both share the same attention queue. Questions and approvals stay in the terminal. The browser view below uses sample sessions and the optional 2.23″ display layout.
 
 [![Virtual deck with four sample sessions and two waiting for input](Companion/docs/live.png)](Companion/README.md)
 
